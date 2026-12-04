@@ -7,7 +7,9 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { AppSettings, getSettings, updateSettings, resetSettings } from "@/lib/storage/settingsStorage";
-import { Save, RotateCcw, Layout, Palette, Moon, Sun, Languages, Globe } from "lucide-react";
+import { Save, RotateCcw, Layout, Palette, Moon, Sun, Languages, Globe, Loader2 } from "lucide-react";
+import { useAuthContext } from "@/providers/AuthContextProvider";
+import { useUserManagement } from "@/hooks/useUserManagement";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "next-themes";
@@ -25,19 +27,57 @@ const Settings: React.FC = () => {
 	const { setTheme, theme } = useTheme();
 	const { accentColor, setAccentColor } = useAccentColor();
 
+	// "Show last used device" is stored on the user account (not in localStorage like the rest).
+	const { user, setUser } = useAuthContext();
+	const { toggleLastVisitedDisplay } = useUserManagement();
+	const savedShowLastVisited = user?.displayLastVisitedDevice ?? true;
+	const [showLastVisited, setShowLastVisited] = useState(savedShowLastVisited);
+	const [isSaving, setIsSaving] = useState(false);
+
 	usePageTitle("Settings");
 
 	useEffect(() => {
 		setSettings(getSettings());
 	}, []);
 
+	useEffect(() => {
+		setShowLastVisited(savedShowLastVisited);
+	}, [savedShowLastVisited]);
+
 	const handleChange = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
 		setSettings((prev) => ({ ...prev, [key]: value }));
 		setHasChanges(true);
 	};
 
-	const saveSettings = () => {
+	const handleShowLastVisitedChange = (checked: boolean) => {
+		setShowLastVisited(checked);
+		setHasChanges(true);
+	};
+
+	// Saves the account-level setting if it differs from the server. Returns false when the request failed.
+	const persistShowLastVisited = async (value: boolean): Promise<boolean> => {
+		if (!user || value === user.displayLastVisitedDevice) return true;
+
+		const result = await toggleLastVisitedDisplay(value);
+		if (!result.success) {
+			toast({
+				title: t("dashboard.saveError"),
+				description: result.status ?? undefined,
+				variant: "destructive",
+			});
+			return false;
+		}
+		setUser((prev) => (prev ? { ...prev, displayLastVisitedDevice: value } : prev));
+		return true;
+	};
+
+	const saveSettings = async () => {
+		setIsSaving(true);
 		updateSettings(settings);
+		const saved = await persistShowLastVisited(showLastVisited);
+		setIsSaving(false);
+		if (!saved) return;
+
 		setHasChanges(false);
 		toast({
 			title: t("toast.savedTitle"),
@@ -45,11 +85,17 @@ const Settings: React.FC = () => {
 		});
 	};
 
-	const handleReset = () => {
+	const handleReset = async () => {
 		const defaultSettings = resetSettings();
 		setSettings(defaultSettings);
-		setHasChanges(false);
+		setShowLastVisited(true);
 		setResetDialogOpen(false);
+		const saved = await persistShowLastVisited(true);
+		if (!saved) {
+			setHasChanges(true);
+			return;
+		}
+		setHasChanges(false);
 		toast({
 			title: t("toast.resetTitle"),
 			description: t("toast.resetDescription"),
@@ -120,6 +166,25 @@ const Settings: React.FC = () => {
 									/>
 								</div>
 								<p className="text-xs sm:text-sm text-muted-foreground">{t("dashboard.showFavoritesHint")}</p>
+							</div>
+
+							<Separator />
+
+							<div className="space-y-2">
+								<div className="flex items-center justify-between">
+									<Label
+										htmlFor="show-last-visited"
+										className="text-sm"
+									>
+										{t("dashboard.showLastVisited")}
+									</Label>
+									<Switch
+										id="show-last-visited"
+										checked={showLastVisited}
+										onCheckedChange={handleShowLastVisitedChange}
+									/>
+								</div>
+								<p className="text-xs sm:text-sm text-muted-foreground">{t("dashboard.showLastVisitedHint")}</p>
 							</div>
 
 							<Separator />
@@ -300,9 +365,10 @@ const Settings: React.FC = () => {
 				<div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
 					<Button
 						onClick={saveSettings}
+						disabled={isSaving}
 						className="shadow-lg px-3 sm:px-4 py-2 h-auto"
 					>
-						<Save className="mr-2 h-4 w-4" />
+						{isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
 						<span className="hidden sm:inline">{t("saveChanges.full")}</span>
 						<span className="sm:hidden">{t("saveChanges.short")}</span>
 					</Button>

@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import routes from "@/constants/routes";
 import { getSetting } from "@/lib/storage/settingsStorage";
 import { useAuth } from "@/hooks/useAuth";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface DeviceListProps {
 	devices: Device[];
@@ -283,6 +284,43 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, moreInfo }) => {
 							</div>
 						</ResizablePanel>
 					</ResizablePanelGroup>
+				</div>
+			)}
+		</div>
+	);
+};
+
+/** Placeholder with the same layout as the loaded device list, in the user's default view. */
+export const DeviceListSkeleton: React.FC = () => {
+	const viewMode = getSetting("defaultDashboardView");
+
+	return (
+		<div className="space-y-6">
+			<div className="flex justify-between items-center">
+				<Skeleton className="h-7 w-40" />
+				<div className="flex gap-2">
+					<Skeleton className="h-9 w-12" />
+					<Skeleton className="h-9 w-12" />
+				</div>
+			</div>
+			{viewMode === "grid" ? (
+				<div className="grid grid-cols-1 min-[880px]:grid-cols-2 min-[1200px]:grid-cols-3 min-[1950px]:grid-cols-4 gap-6">
+					{Array.from({ length: 6 }).map((_, i) => (
+						<Skeleton
+							key={i}
+							className="h-64 rounded-lg"
+						/>
+					))}
+				</div>
+			) : (
+				<div className="flex flex-col gap-1">
+					<Skeleton className="h-12 w-full" />
+					{Array.from({ length: 6 }).map((_, i) => (
+						<Skeleton
+							key={i}
+							className="h-14 w-full"
+						/>
+					))}
 				</div>
 			)}
 		</div>

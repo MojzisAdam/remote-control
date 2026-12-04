@@ -20,8 +20,7 @@
         "general-error-message": "Something went wrong. Please try again later.",
         "tooltip-order-stop": "Stop editing order of favorite devices.",
         "tooltip-order-start": "Edit order of favorite devices.",
-        "tooltip-last-used-hide": "Hide last used device.",
-        "tooltip-last-used-show": "Show last used device."
+        "last-used-title": "Last used device"
     },
     "search-sort-pagination": {
         "search": "Search devices...",

@@ -31,15 +31,14 @@
         "next": "Další"
     },
     "favourite-devices": {
-        "tooltip-last-used-show": "Zobrazit poslední použité zařízení.",
-        "tooltip-last-used-hide": "Skrýt poslední použité zařízení.",
+        "last-used-title": "Naposledy použité zařízení",
         "tooltip-order-start": "Upravit pořadí oblíbených zařízení.",
         "tooltip-order-stop": "Ukončit úpravu pořadí oblíbených zařízení.",
         "title": "Oblíbená zařízení",
         "general-error-message": "Něco se pokazilo. Zkuste to prosím znovu později."
     },
     "device-list": {
-        "your-devices": "Vaše zařízení",
+        "your-devices": "Seznam zařízení",
         "no-devices": "Žádné TČ přidané",
         "table": {
             "status": "Stav",

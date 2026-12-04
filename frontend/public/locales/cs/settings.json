@@ -14,6 +14,9 @@
     "description": "Upravte si vzhled a chování přehledu",
     "showFavorites": "Zobrazit oblíbená zařízení",
     "showFavoritesHint": "Zobrazí oblíbená zařízení nahoře v přehledu",
+    "showLastVisited": "Zobrazit naposledy použité zařízení",
+    "showLastVisitedHint": "Zobrazí naposledy otevřené zařízení nahoře v přehledu. Toto nastavení se ukládá k vašemu účtu.",
+    "saveError": "Nastavení se nepodařilo uložit",
     "defaultView": "Výchozí zobrazení",
     "defaultViewHint": "Zvolte, jak se budou zařízení zobrazovat v přehledu",
     "reset": "Obnovit výchozí nastavení"

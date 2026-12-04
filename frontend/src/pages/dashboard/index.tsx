@@ -8,9 +8,9 @@ import { Plus, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import DeviceStatusSummary from "@/components/dashboard/DeviceStatusSummary";
-import FavouriteDevices from "@/components/dashboard/FavouriteDevices";
-import DeviceList from "@/components/dashboard/DeviceList";
-import SearchSortPagination from "@/components/dashboard/SearchSortPagination";
+import FavouriteDevices, { FavouriteDevicesSkeleton } from "@/components/dashboard/FavouriteDevices";
+import DeviceList, { DeviceListSkeleton } from "@/components/dashboard/DeviceList";
+import SearchSortPagination, { SearchSortPaginationSkeleton } from "@/components/dashboard/SearchSortPagination";
 import BottomPagination from "@/components/dashboard/BottomPagination";
 import EmptyDeviceState from "@/components/dashboard/EmptyDeviceState";
 import usePageTitle from "@/hooks/usePageTitle";
@@ -18,6 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getSetting } from "@/lib/storage/settingsStorage";
 import { useDeviceContext } from "@/providers/DeviceProvider";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
+import { useAuth } from "@/hooks/useAuth";
+import { getCachedFavouriteCount } from "@/lib/storage/dashboardCache";
 
 const Dashboard: React.FC = () => {
 	const { t } = useTranslation("dashboard");
@@ -44,7 +46,11 @@ const Dashboard: React.FC = () => {
 
 	const [isLoading, setIsLoading] = useState(true);
 
+	const { user } = useAuth();
 	const showFavorites = getSetting("showFavoriteDevices");
+	const showLastVisited = !!user?.displayLastVisitedDevice;
+	// Favourites arrive with the device list, so the skeleton uses the count remembered from the last visit.
+	const [cachedFavouriteCount] = useState(() => getCachedFavouriteCount() ?? 0);
 
 	useEffect(() => {
 		const fetchData = async () => {
@@ -110,57 +116,50 @@ const Dashboard: React.FC = () => {
 				</div>
 
 				{isLoading ? (
-					<div className="flex gap-4 mt-4">
-						<Skeleton className="h-24 w-1/3 rounded-lg" />
-						<Skeleton className="h-24 w-1/3 rounded-lg" />
-						<Skeleton className="h-24 w-1/3 rounded-lg" />
-					</div>
+					<FavouriteDevicesSkeleton
+						favouriteCount={showFavorites ? cachedFavouriteCount : 0}
+						withLastVisited={showLastVisited && !!user?.lastVisitedDeviceId}
+					/>
 				) : (
-					showFavorites && (
-						<FavouriteDevices
-							moreInfo={moreInfo}
-							devices={devices}
-						/>
-					)
+					<FavouriteDevices
+						moreInfo={moreInfo}
+						devices={devices}
+						showFavourites={showFavorites}
+						showLastVisited={showLastVisited}
+					/>
 				)}
 
 				{isLoading ? (
-					<div className="flex flex-col gap-4">
-						<Skeleton className="h-10 w-1/2 rounded-lg" />
-						<Skeleton className="h-16 w-full rounded-lg" />
-						<Skeleton className="h-16 w-full rounded-lg" />
-						<Skeleton className="h-16 w-full rounded-lg" />
+					<div className="flex flex-col gap-6">
+						<SearchSortPaginationSkeleton />
+						<DeviceListSkeleton />
 					</div>
+				) : devices.length == 0 ? (
+					<EmptyDeviceState onAddDevice={() => setIsModalOpen(true)} />
 				) : (
-					<div>
-						{devices.length == 0 ? (
-							<EmptyDeviceState onAddDevice={() => setIsModalOpen(true)} />
-						) : (
-							<>
-								<SearchSortPagination
-									devices={devices}
-									setFilteredDevices={setFilteredDevices}
-									onPaginationChange={setPaginationInfo}
-								/>
-								<DeviceList
-									devices={filteredDevices}
-									moreInfo={moreInfo}
-								/>
-								<BottomPagination
-									currentPage={paginationInfo?.currentPage || 1}
-									totalPages={paginationInfo?.totalPages || 0}
-									onPageChange={(page) => paginationInfo?.setCurrentPage(page)}
-									from={paginationInfo?.from || 0}
-									to={paginationInfo?.to || 0}
-									totalDevices={paginationInfo?.totalDevices || 0}
-								/>
-							</>
-						)}
+					<div className="flex flex-col gap-6">
+						<SearchSortPagination
+							devices={devices}
+							setFilteredDevices={setFilteredDevices}
+							onPaginationChange={setPaginationInfo}
+						/>
+						<DeviceList
+							devices={filteredDevices}
+							moreInfo={moreInfo}
+						/>
+						<BottomPagination
+							currentPage={paginationInfo?.currentPage || 1}
+							totalPages={paginationInfo?.totalPages || 0}
+							onPageChange={(page) => paginationInfo?.setCurrentPage(page)}
+							from={paginationInfo?.from || 0}
+							to={paginationInfo?.to || 0}
+							totalDevices={paginationInfo?.totalDevices || 0}
+						/>
 					</div>
 				)}
 
 				<div className="flex max-sm:justify-center text-center w-full mt-8">
-					{isLoading ? <Skeleton className="h-24 max-w-[350px] rounded-lg w-full" /> : devices.length > 0 && <DeviceStatusSummary summary={summary} />}
+					{isLoading ? <Skeleton className="h-[108px] max-w-[350px] rounded-lg w-full" /> : devices.length > 0 && <DeviceStatusSummary summary={summary} />}
 				</div>
 			</div>
 			<AddDeviceModal

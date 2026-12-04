@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useTranslation } from "react-i18next";
 import { ListFilter } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface SearchSortPaginationProps {
 	devices: Device[];
@@ -92,7 +93,7 @@ const SearchSortPagination: React.FC<SearchSortPaginationProps> = ({ devices, se
 	}, [filteredDevices, currentPage, itemsPerPage, paginatedDevices, setFilteredDevices]);
 
 	return (
-		<div className="flex flex-row gap-4 items-center justify-between  max-lg:gap-0 max-lg:items-start max-lg:flex-col">
+		<div className="flex flex-row gap-4 items-center justify-between max-lg:items-start max-lg:flex-col">
 			<div className="flex gap-4">
 				<Input
 					type="text"
@@ -203,13 +204,13 @@ const SearchSortPagination: React.FC<SearchSortPaginationProps> = ({ devices, se
 				</Popover>
 			</div>
 
-			<div className="flex items-center justify-between space-x-2 py-4">
-				<div className="flex-1 text-sm text-muted-foreground">
+			<div className="flex items-center gap-4">
+				<div className="text-sm text-muted-foreground">
 					<p>
 						{t("search-sort-pagination.showing")} <span>{from}</span> {t("search-sort-pagination.to")} <span>{to}</span> {t("search-sort-pagination.of")} <span>{totalDevices}</span>
 					</p>
 				</div>
-				<div className="flex items-center justify-end space-x-2 py-4 pl-4">
+				<div className="flex items-center gap-2">
 					<Button
 						variant="outline"
 						size="sm"
@@ -231,5 +232,24 @@ const SearchSortPagination: React.FC<SearchSortPaginationProps> = ({ devices, se
 		</div>
 	);
 };
+
+/** Placeholder with the same layout as the loaded search / pagination row. */
+export const SearchSortPaginationSkeleton: React.FC = () => (
+	<div className="flex flex-row gap-4 items-center justify-between max-lg:items-start max-lg:flex-col">
+		<div className="flex gap-4 items-center">
+			<Skeleton className="h-9 w-72 max-sm:w-56" />
+			<Skeleton className="h-9 w-[180px] hidden min-[1400px]:block" />
+			<Skeleton className="h-9 w-[200px] hidden min-[1400px]:block" />
+			<Skeleton className="h-8 w-10 min-[1400px]:hidden" />
+		</div>
+		<div className="flex items-center gap-4">
+			<Skeleton className="h-5 w-40" />
+			<div className="flex items-center gap-2">
+				<Skeleton className="h-8 w-20" />
+				<Skeleton className="h-8 w-16" />
+			</div>
+		</div>
+	</div>
+);
 
 export default SearchSortPagination;
