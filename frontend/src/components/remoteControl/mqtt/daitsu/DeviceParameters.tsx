@@ -20,9 +20,11 @@ interface ParameterOption {
 	[key: string]: string;
 }
 
+// `user_access: false` on a bit/range hides it outside extended mode (default: visible)
 interface BitfieldBit {
 	description: string;
 	options: ParameterOption;
+	user_access?: boolean;
 }
 
 interface BitfieldRange {
@@ -32,6 +34,19 @@ interface BitfieldRange {
 	min_value?: number;
 	max_value?: number;
 	unit?: string;
+	user_access?: boolean;
+}
+
+interface GroupedParameterItem {
+	key: string;
+	param: Parameter;
+	value: number | null;
+	bitNumber?: number;
+	rangeName?: string;
+	rangeConfig?: BitfieldRange;
+	originalParam?: Parameter;
+	originalKey?: string; // deviceData key of the parent bitfield register (e.g. "reg_0")
+	originalValue?: number | null;
 }
 
 interface BaseParameter {
@@ -206,20 +221,9 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 	}, []);
 
 	const groupedParameters = useMemo(() => {
-		const result: {
-			[groupName: string]: {
-				key: string;
-				param: Parameter;
-				value: number | null;
-				bitNumber?: number;
-				rangeName?: string;
-				rangeConfig?: BitfieldRange;
-				originalParam?: Parameter;
-				originalValue?: number | null;
-			}[];
-		} = {};
+		const result: { [groupName: string]: GroupedParameterItem[] } = {};
 
-		const addParameterToGroup = (groupName: string, item: any) => {
+		const addParameterToGroup = (groupName: string, item: GroupedParameterItem) => {
 			if (!result[groupName]) {
 				result[groupName] = [];
 			}
@@ -244,6 +248,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 						// Expand bitfield into individual bits and ranges
 						if (param.bits) {
 							Object.entries(param.bits).forEach(([bitNumber, bitConfig]) => {
+								if (!isExtendedMode && bitConfig.user_access === false) return;
 								const bitNum = parseInt(bitNumber);
 								const isSet = getBitValue(numericValue || 0, bitNum);
 								const subKey = `${register}_bit_${bitNumber}`;
@@ -262,6 +267,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 									value: isSet ? 1 : 0,
 									bitNumber: bitNum,
 									originalParam: param,
+									originalKey: key,
 									originalValue: numericValue,
 								});
 							});
@@ -269,6 +275,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 
 						if (param.ranges) {
 							Object.entries(param.ranges).forEach(([rangeName, rangeConfig]) => {
+								if (!isExtendedMode && rangeConfig.user_access === false) return;
 								const currentRangeValue = getRangeValue(numericValue || 0, rangeConfig.start_bit, rangeConfig.end_bit);
 								const subKey = `${register}_range_${rangeName}`;
 
@@ -289,6 +296,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 									rangeName,
 									rangeConfig,
 									originalParam: param,
+									originalKey: key,
 									originalValue: numericValue,
 								});
 							});
@@ -299,7 +307,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 							addParameterToGroup(groupName, {
 								key,
 								param,
-								value: numericValue,
+								value: numericValue ?? null,
 							});
 						}
 					}
@@ -402,16 +410,27 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 		});
 	};
 
-	const handleParameterClick = (item: {
-		key: string;
-		param: Parameter;
-		value: number | null;
-		bitNumber?: number;
-		rangeName?: string;
-		rangeConfig?: BitfieldRange;
-		originalParam?: Parameter;
-		originalValue?: number | null;
-	}) => {
+	// Current value of a bitfield register with still-pending bit/range writes applied on top,
+	// so that changing one bit doesn't overwrite another bit changed moments before.
+	const getEffectiveBitfieldValue = (originalKey: string, register: number): number => {
+		const raw = deviceData[originalKey];
+		let value = (typeof raw === "string" ? Number(raw) : raw) || 0;
+		const bitfieldParam = parametersData[originalKey as keyof typeof parametersData] as Parameter | undefined;
+
+		pendingUpdates.forEach((update) => {
+			if (update.register !== register || !update.parameterKey || update.error) return;
+			if (update.bitNumber !== undefined) {
+				value = setBitValue(value, update.bitNumber, update.newValue === 1);
+			} else if (update.rangeName && bitfieldParam?.type === "bitfield") {
+				const range = bitfieldParam.ranges?.[update.rangeName];
+				if (range) value = setRangeValue(value, range.start_bit, range.end_bit, update.newValue);
+			}
+		});
+
+		return value;
+	};
+
+	const handleParameterClick = (item: GroupedParameterItem) => {
 		// if (!param.user_access || value === null) return;
 		if (item.value === null) return;
 
@@ -422,7 +441,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 				param: item.param,
 				value: item.value,
 				originalParam: item.originalParam,
-				originalKey: item.key.includes("_bit_") ? item.key.split("_bit_")[0] : item.key.split("_range_")[0],
+				originalKey: item.originalKey,
 				bitNumber: item.bitNumber,
 				rangeName: item.rangeName,
 				rangeConfig: item.rangeConfig,
@@ -453,8 +472,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 
 		if (selectedParameter.originalParam && selectedParameter.originalParam.type === "bitfield") {
 			// Handle bitfield bit or range update
-			const originalKey = selectedParameter.originalKey!;
-			const currentBitfieldValue = typeof deviceData[originalKey] === "string" ? Number(deviceData[originalKey]) : deviceData[originalKey] || 0;
+			const currentBitfieldValue = getEffectiveBitfieldValue(selectedParameter.originalKey!, selectedParameter.originalParam.register);
 
 			if (selectedParameter.bitNumber !== undefined) {
 				// Update a specific bit
@@ -722,10 +740,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 																		e.stopPropagation();
 																		if (item.originalParam) {
 																			// For bitfield parameters, need to recalculate the full bitfield value
-																			// Get the original register key
-																			const originalKey = item.key.includes("_bit_") ? item.key.split("_bit_")[0] : item.key.split("_range_")[0];
-																			const currentBitfieldValue =
-																				typeof deviceData[originalKey] === "string" ? Number(deviceData[originalKey]) : deviceData[originalKey] || 0;
+																			const currentBitfieldValue = getEffectiveBitfieldValue(item.originalKey!, item.originalParam.register);
 
 																			let updatedBitfieldValue = currentBitfieldValue;
 

@@ -8,6 +8,7 @@
         "bits": {
             "0": {
                 "description": "Air conditioning (zone 1)",
+                "user_access": false,
                 "options": {
                     "0": "Off",
                     "1": "On"
@@ -102,14 +103,14 @@
     "user_access": true,
     "description": "Function settings",
     "bits": {
-      "13": { "description": "Heating/cooling curve valid (zone 2)", "options": { "0": "Inactive", "1": "Active" }},
-      "12": { "description": "Heating/cooling curve valid (zone 1)", "options": { "0": "Inactive", "1": "Active" }},
-      "11": { "description": "Constant water recycle pump DHW running", "options": { "0": "Off", "1": "On" }},
-      "10": { "description": "ECO Mode", "options": { "0": "Disabled", "1": "Enabled" }},
-      "8":  { "description": "Holiday home", "options": { "0": "Normal", "1": "Holiday" }},
-      "7":  { "description": "Silent mode level", "options": { "0": "Level 1", "1": "Level 2" }},
+      "13": { "description": "Heating/cooling curve (zone 2)", "options": { "0": "Inactive", "1": "Active" }},
+      "12": { "description": "Heating/cooling curve (zone 1)", "options": { "0": "Inactive", "1": "Active" }},
+      "11": { "description": "Constant water recycle pump DHW running", "user_access": false, "options": { "0": "Off", "1": "On" }},
+      "10": { "description": "ECO Mode", "user_access": false, "options": { "0": "Disabled", "1": "Enabled" }},
+      "8":  { "description": "Holiday home", "user_access": false, "options": { "0": "Normal", "1": "Holiday" }},
+      "7":  { "description": "Silent mode level", "user_access": false, "options": { "0": "Level 1", "1": "Level 2" }},
       "6":  { "description": "Silent mode active", "options": { "0": "Inactive", "1": "Active" }},
-      "5":  { "description": "Away holiday", "options": { "0": "Normal", "1": "Away" }},
+      "5":  { "description": "Away holiday", "user_access": false, "options": { "0": "Normal", "1": "Away" }},
       "4":  { "description": "Disinfection", "options": { "0": "Disabled", "1": "Enabled" }}
     }
   },
@@ -121,14 +122,14 @@
     "description": "Climate curve selection",
     "ranges": {
       "zone1": {
-        "description": "Heating/cooling curve (zone 1)",
+        "description": "Heating/cooling curve number (zone 1)",
         "start_bit": 0,
         "end_bit": 7,
         "min_value": 1,
         "max_value": 9
       },
       "zone2": {
-        "description": "Heating/cooling curve (zone 2)",
+        "description": "Heating/cooling curve number (zone 2)",
         "start_bit": 8,
         "end_bit": 15,
         "min_value": 1,
@@ -1117,7 +1118,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T1SetH1 - Ninth temperature curve parameter for heating mode"
+        "description": "T1SetH1 - Curve 9 setpoint temperature at outdoor temperature T4H1 for heating mode"
     },
     "reg_266": {
         "register": 266,
@@ -1128,7 +1129,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T1SetH2 - Ninth temperature curve parameter for heating mode"
+        "description": "T1SetH2 - Curve 9 setpoint temperature at outdoor temperature T4H2 for heating mode"
     },
     "reg_267": {
         "register": 267,
@@ -1139,7 +1140,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T4H1 - Ninth temperature curve parameter for heating mode"
+        "description": "T4H1 - Curve 9 outdoor temperature for setpoint T1SetH1 for heating mode"
     },
     "reg_268": {
         "register": 268,
@@ -1150,7 +1151,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T4H2 - Ninth temperature curve parameter for heating mode"
+        "description": "T4H2 - Curve 9 outdoor temperature for setpoint T1SetH2 for heating mode"
     },
     "reg_269": {
         "register": 269,

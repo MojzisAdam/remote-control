@@ -8,6 +8,7 @@
         "bits": {
             "0": {
                 "description": "Klimatizace (zóna 1)",
+                "user_access": false,
                 "options": {
                     "0": "Vypnuto",
                     "1": "Zapnuto"
@@ -102,14 +103,14 @@
     "user_access": true,
     "description": "Nastavení funkcí",
     "bits": {
-      "13": { "description": "Platná křivka vytápění/chlazení (zóna 2)", "options": { "0": "Neaktivní", "1": "Aktivní" }},
-      "12": { "description": "Platná křivka vytápění/chlazení (zóna 1)", "options": { "0": "Neaktivní", "1": "Aktivní" }},
-      "11": { "description": "Trvalý chod recirkulačního čerpadla TUV", "options": { "0": "Vypnuto", "1": "Zapnuto" }},
-      "10": { "description": "ECO režim", "options": { "0": "Zakázáno", "1": "Povoleno" }},
-      "8":  { "description": "Rekreační dům", "options": { "0": "Normální", "1": "Rekreace" }},
-      "7":  { "description": "Úroveň tichého režimu", "options": { "0": "Úroveň 1", "1": "Úroveň 2" }},
+      "13": { "description": "Křivka topení/chlazení (zóna 2)", "options": { "0": "Neaktivní", "1": "Aktivní" }},
+      "12": { "description": "Křivka topení/chlazení (zóna 1)", "options": { "0": "Neaktivní", "1": "Aktivní" }},
+      "11": { "description": "Trvalý chod recirkulačního čerpadla TUV", "user_access": false, "options": { "0": "Vypnuto", "1": "Zapnuto" }},
+      "10": { "description": "ECO režim", "user_access": false, "options": { "0": "Zakázáno", "1": "Povoleno" }},
+      "8":  { "description": "Rekreační dům", "user_access": false, "options": { "0": "Normální", "1": "Rekreace" }},
+      "7":  { "description": "Úroveň tichého režimu", "user_access": false, "options": { "0": "Úroveň 1", "1": "Úroveň 2" }},
       "6":  { "description": "Aktivní tichý režim", "options": { "0": "Neaktivní", "1": "Aktivní" }},
-      "5":  { "description": "Odjezd/dovolená", "options": { "0": "Normální", "1": "Odjezd" }},
+      "5":  { "description": "Odjezd/dovolená", "user_access": false, "options": { "0": "Normální", "1": "Odjezd" }},
       "4":  { "description": "Dezinfekce", "options": { "0": "Zakázáno", "1": "Povoleno" }}
     }
   },
@@ -121,14 +122,14 @@
     "description": "Výběr klimatické křivky",
     "ranges": {
       "zone1": {
-        "description": "Křivka topení/chlazení (zóna 1)",
+        "description": "Číslo křivky topení/chlazení (zóna 1)",
         "start_bit": 0,
         "end_bit": 7,
         "min_value": 1,
         "max_value": 9
       },
       "zone2": {
-        "description": "Křivka topení/chlazení (zóna 2)",
+        "description": "Číslo křivky topení/chlazení (zóna 2)",
         "start_bit": 8,
         "end_bit": 15,
         "min_value": 1,
@@ -1117,7 +1118,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T1SetH1 - Devátý parametr teplotní křivky pro režim vytápění"
+        "description": "T1SetH1 - Žádaná teplota 9 křivky při venkovní teplotě T4H1 pro režim vytápění"
     },
     "reg_266": {
         "register": 266,
@@ -1128,7 +1129,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T1SetH2 - Devátý parametr teplotní křivky pro režim vytápění"
+        "description": "T1SetH2 - Žádaná teplota 9 křivky při venkovní teplotě T4H2 pro režim vytápění"
     },
     "reg_267": {
         "register": 267,
@@ -1139,7 +1140,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T4H1 - Devátý parametr teplotní křivky pro režim vytápění"
+        "description": "T4H1 - Venkovní teplota 9 křivky pro žádanou T1SetH1 pro režim vytápění"
     },
     "reg_268": {
         "register": 268,
@@ -1150,7 +1151,7 @@
         "increment_value": 1,
         "unit": "°C",
         "user_access": false,
-        "description": "T4H2 - Devátý parametr teplotní křivky pro režim vytápění"
+        "description": "T4H2 - Venkovní teplota 9 křivky pro žádanou T1SetH2 pro režim vytápění"
     },
     "reg_269": {
         "register": 269,
