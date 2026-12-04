@@ -18,6 +18,7 @@ import {
 	addDeviceToUser as addDeviceToUserApi,
 } from "@/api/devices/actions";
 import { ApiHandlerResult, handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 import { Device, DeviceDescription, DeviceStatusSummary } from "@/api/devices/model";
 
 export const useDevices = () => {
@@ -73,9 +74,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: listUserDevices,
-			successMessage: "Devices fetched successfully",
+			successMessage: tApi("devices.listFetched"),
 			statusHandlers: {
-				404: () => setError("Devices not found."),
+				404: () => setError(tApi("devices.listNotFound")),
 			},
 		});
 		if (result.success) {
@@ -102,9 +103,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchDevices(filters),
-			successMessage: "Devices fetched successfully",
+			successMessage: tApi("devices.listFetched"),
 			statusHandlers: {
-				404: () => setError("Devices not found."),
+				404: () => setError(tApi("devices.listNotFound")),
 			},
 		});
 		if (result.success) {
@@ -123,7 +124,7 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: fetchDeviceSummary,
-			successMessage: "Summary fetched successfully",
+			successMessage: tApi("devices.summaryFetched"),
 		});
 		if (result.success) {
 			setSummary(result.data.summary || []);
@@ -136,9 +137,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchDevice(deviceId),
-			successMessage: "Device fetched successfully",
+			successMessage: tApi("devices.fetched"),
 			statusHandlers: {
-				404: () => setError("Device not found."),
+				404: () => setError(tApi("devices.notFound")),
 			},
 		});
 		setLoading(false);
@@ -149,7 +150,7 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: fetchDeviceStatusSummary,
-			successMessage: "Summary fetched successfully",
+			successMessage: tApi("devices.summaryFetched"),
 		});
 		if (result.success) {
 			setSummary(result.data.summary || []);
@@ -162,7 +163,7 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => addDevice(deviceId, password),
-			successMessage: "Device added successfully",
+			successMessage: tApi("devices.added"),
 			statusHandlers: {
 				401: () => "Unauthorized to add this device.",
 			},
@@ -184,9 +185,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateUserDevice(deviceId, data),
-			successMessage: "Device updated successfully",
+			successMessage: tApi("devices.updated"),
 			statusHandlers: {
-				403: () => setError("Forbidden to update this device"),
+				403: () => setError(tApi("devices.noPermissionUpdate")),
 			},
 		});
 		if (result.success) {
@@ -200,9 +201,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateDeviceDescription(deviceId, descriptionData),
-			successMessage: "Device description updated successfully",
+			successMessage: tApi("devices.descriptionUpdated"),
 			statusHandlers: {
-				403: () => setError("Forbidden to edit this device"),
+				403: () => setError(tApi("devices.noPermissionEdit")),
 			},
 		});
 		if (result.success) {
@@ -216,9 +217,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateDeviceDescriptionManage(deviceId, descriptionData),
-			successMessage: "Device description updated successfully",
+			successMessage: tApi("devices.descriptionUpdated"),
 			statusHandlers: {
-				403: () => setError("Forbidden to edit this device"),
+				403: () => setError(tApi("devices.noPermissionEdit")),
 			},
 		});
 		if (result.success) {
@@ -233,9 +234,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: getFavoriteDevices,
-			successMessage: "Favorite devices fetched successfully",
+			successMessage: tApi("devices.favoritesFetched"),
 			statusHandlers: {
-				404: () => setError("No favorite devices found"),
+				404: () => setError(tApi("devices.noFavorites")),
 			},
 		});
 		if (result.success) {
@@ -250,10 +251,10 @@ export const useDevices = () => {
 
 		const result = await handleApiRequest({
 			apiCall: () => updateFavouriteOrder(newOrder),
-			successMessage: "Favourite devices reordered successfully",
+			successMessage: tApi("devices.favoritesReordered"),
 			statusHandlers: {
-				404: () => setError("No favorite devices found"),
-				500: () => setError("Internal server error, please try again later"),
+				404: () => setError(tApi("devices.noFavorites")),
+				500: () => setError(tApi("devices.favoritesReorderFailed")),
 			},
 		});
 
@@ -273,10 +274,10 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => apiDeleteDevice(deviceId),
-			successMessage: "Device removed successfully",
+			successMessage: tApi("devices.removed"),
 			statusHandlers: {
-				404: () => setError("Device not found."),
-				403: () => setError("You are not authorized to remove this device."),
+				404: () => setError(tApi("devices.notFound")),
+				403: () => setError(tApi("devices.noPermissionRemove")),
 			},
 		});
 
@@ -288,9 +289,9 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => getDeviceUsers(deviceId),
-			successMessage: "Device users fetched successfully",
+			successMessage: tApi("devices.usersFetched"),
 			statusHandlers: {
-				404: () => setError("Device not found."),
+				404: () => setError(tApi("devices.notFound")),
 			},
 		});
 		setLoading(false);
@@ -301,7 +302,7 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => addDeviceToListApi(deviceId, ownName),
-			successMessage: "Device added to your list successfully",
+			successMessage: tApi("devices.addedToList"),
 			statusHandlers: {
 				400: () => "Bad request. Please check your input.",
 			},
@@ -314,7 +315,7 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => addDeviceToUserApi(deviceId, userEmail, ownName),
-			successMessage: "Device added to user successfully",
+			successMessage: tApi("devices.addedToUser"),
 			statusHandlers: {
 				400: () => "Bad request. Please check your input.",
 				404: () => "User with provided email not found.",
@@ -329,10 +330,10 @@ export const useDevices = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateDeviceVersionsApi(deviceId, { fw_version: fwVersion, script_version: scriptVersion }),
-			successMessage: "Device versions updated successfully",
+			successMessage: tApi("devices.versionsUpdated"),
 			statusHandlers: {
-				404: () => setError("Device not found."),
-				403: () => setError("Forbidden to update this device"),
+				404: () => setError(tApi("devices.notFound")),
+				403: () => setError(tApi("devices.noPermissionUpdate")),
 			},
 		});
 		setLoading(false);

@@ -15,7 +15,7 @@ class RoleMiddleware
     public function handle(Request $request, Closure $next, $role): Response
     {
         if (!$request->user() || !$request->user()->hasRole($role)) {
-            return response()->json(['message' => 'Forbidden: Insufficient role'], 403);
+            return response()->json(['message' => __('errors.insufficient_role')], 403);
         }
 
         return $next($request);

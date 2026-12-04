@@ -25,7 +25,7 @@ class RemoteControlApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Remote control session started',
+            'message' => __('remote_control.session_started'),
             'device' => new DeviceResource($device)
         ]);
     }
@@ -59,7 +59,7 @@ class RemoteControlApiController extends Controller
         if (!$deviceData) {
             return response()->json([
                 'success' => false,
-                'message' => 'No data available for this device'
+                'message' => __('remote_control.no_data')
             ], 404);
         }
 
@@ -122,7 +122,7 @@ class RemoteControlApiController extends Controller
         if (!array_key_exists($regName, $paramMap)) {
             return response()->json([
                 'success' => false,
-                'message' => "Unknown parameter: $regName"
+                'message' => __('remote_control.unknown_parameter', ['parameter' => $regName])
             ], 400);
         }
 
@@ -145,7 +145,7 @@ class RemoteControlApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Parameter $regName updated successfully"
+            'message' => __('remote_control.parameter_updated', ['parameter' => $regName])
         ]);
     }
 
@@ -161,7 +161,7 @@ class RemoteControlApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Remote control session ended'
+            'message' => __('remote_control.session_ended')
         ]);
     }
 

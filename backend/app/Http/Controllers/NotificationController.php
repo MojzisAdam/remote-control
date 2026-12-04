@@ -197,7 +197,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'All notifications marked as seen',
+            'message' => __('notifications.all_marked_seen'),
             'count' => count($notificationIds)
         ]);
     }
@@ -221,7 +221,7 @@ class NotificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'All device notifications marked as seen',
+            'message' => __('notifications.device_all_marked_seen'),
             'count' => count($notificationIds)
         ]);
     }

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { startSession, checkConnection, getDeviceData, updateParameter as updateParameterAction, endSession } from "@/api/remoteControlApi/actions";
 import { DeviceData } from "@/api/remoteControlApi/model";
 import { handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 
 const OFFLINE_THRESHOLD_SEC = 15;
 const INITIAL_CHECK_MAX_ITER = 20;
@@ -58,8 +59,8 @@ export const useRemoteControlApi = (deviceId: string, onDataReceived?: (data: De
 				apiCall: () => checkConnection(deviceId),
 				successMessage: null,
 				statusHandlers: {
-					404: () => "Device not found",
-					500: () => "Server error during connection check",
+					404: () => tApi("devices.notFound"),
+					500: () => tApi("remoteControl.connectionCheckFailed"),
 				},
 			});
 
@@ -107,8 +108,8 @@ export const useRemoteControlApi = (deviceId: string, onDataReceived?: (data: De
 			apiCall: () => getDeviceData(deviceId),
 			successMessage: null,
 			statusHandlers: {
-				404: () => "Device not found",
-				500: () => "Server error during data fetch",
+				404: () => tApi("devices.notFound"),
+				500: () => tApi("remoteControl.dataFetchFailed"),
 			},
 		});
 		if (!isMountedRef.current) return;
@@ -163,10 +164,10 @@ export const useRemoteControlApi = (deviceId: string, onDataReceived?: (data: De
 
 		const result = await handleApiRequest({
 			apiCall: () => startSession(deviceId),
-			successMessage: "Session started successfully",
+			successMessage: tApi("remoteControl.sessionStarted"),
 			statusHandlers: {
-				404: () => "Device not found",
-				500: () => "Server error during session start",
+				404: () => tApi("devices.notFound"),
+				500: () => tApi("remoteControl.sessionStartFailed"),
 			},
 		});
 
@@ -200,11 +201,11 @@ export const useRemoteControlApi = (deviceId: string, onDataReceived?: (data: De
 
 			const result = await handleApiRequest({
 				apiCall: () => updateParameterAction(deviceId, register, value),
-				successMessage: `Parameter reg_${register} updated successfully`,
+				successMessage: tApi("remoteControl.parameterUpdated", { register: `reg_${register}` }),
 				statusHandlers: {
-					404: () => "Device not found",
-					400: () => "Invalid parameter values",
-					500: () => "Server error during parameter update",
+					404: () => tApi("devices.notFound"),
+					400: () => tApi("remoteControl.parameterInvalid"),
+					500: () => tApi("remoteControl.parameterUpdateFailed"),
 				},
 			});
 
@@ -231,10 +232,10 @@ export const useRemoteControlApi = (deviceId: string, onDataReceived?: (data: De
 
 		const result = await handleApiRequest({
 			apiCall: () => endSession(deviceId),
-			successMessage: "Session ended successfully",
+			successMessage: tApi("remoteControl.sessionEnded"),
 			statusHandlers: {
-				404: () => "Device not found",
-				500: () => "Server error during session end",
+				404: () => tApi("devices.notFound"),
+				500: () => tApi("remoteControl.sessionEndFailed"),
 			},
 		});
 

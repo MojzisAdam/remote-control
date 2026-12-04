@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ApiHandlerResult, handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 import {
 	fetchUsers as fetchUsersApi,
 	deleteUser as deleteUserApi,
@@ -24,7 +25,7 @@ export const useUserManagement = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchUsersApi({ page, pageSize, search, sorting }),
-			successMessage: "Users fetched successfuly",
+			successMessage: tApi("users.fetched"),
 			statusHandlers: {
 				422: () => {
 					return null;
@@ -39,7 +40,7 @@ export const useUserManagement = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => registerUserApi(informationFormData),
-			successMessage: "Registration successful!",
+			successMessage: tApi("users.created"),
 			statusHandlers: {
 				422: () => {
 					return null;
@@ -54,7 +55,7 @@ export const useUserManagement = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => deleteUserApi(userId),
-			successMessage: "User deleted successfuly.",
+			successMessage: tApi("users.deleted"),
 			statusHandlers: {
 				422: () => {
 					return null;
@@ -69,7 +70,7 @@ export const useUserManagement = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateUserApi(userId, informationFormData),
-			successMessage: "User deleted successfuly.",
+			successMessage: tApi("users.updated"),
 			statusHandlers: {
 				422: () => {
 					return null;
@@ -96,9 +97,9 @@ export const useUserManagement = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateLastVisitedDevice(deviceId),
-			successMessage: "Last visited device updated successfully",
+			successMessage: tApi("users.lastVisitedUpdated"),
 			statusHandlers: {
-				401: () => "Unauthorized to update last visited device.",
+				401: () => tApi("users.unauthorized"),
 			},
 			onSuccess: () => user && (user.lastVisitedDeviceId = deviceId),
 		});
@@ -111,9 +112,9 @@ export const useUserManagement = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => toggleDisplayLastVisitedDevice(enabled),
-			successMessage: `Last visited device display ${enabled ? "enabled" : "disabled"} successfully`,
+			successMessage: enabled ? tApi("users.lastVisitedDisplayEnabled") : tApi("users.lastVisitedDisplayDisabled"),
 			statusHandlers: {
-				401: () => "Unauthorized to change display setting.",
+				401: () => tApi("users.unauthorized"),
 			},
 		});
 		setLoading(false);
@@ -136,7 +137,7 @@ export const useUserManagement = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => resetUserPassword(userId, password, password_confirmation),
-			successMessage: "Password reset successfully",
+			successMessage: tApi("users.passwordReset"),
 			statusHandlers: {
 				422: () => {
 					return null;

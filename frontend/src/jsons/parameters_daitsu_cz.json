@@ -111,7 +111,7 @@
       "7":  { "description": "Úroveň tichého režimu", "user_access": false, "options": { "0": "Úroveň 1", "1": "Úroveň 2" }},
       "6":  { "description": "Aktivní tichý režim", "options": { "0": "Neaktivní", "1": "Aktivní" }},
       "5":  { "description": "Odjezd/dovolená", "user_access": false, "options": { "0": "Normální", "1": "Odjezd" }},
-      "4":  { "description": "Dezinfekce", "options": { "0": "Zakázáno", "1": "Povoleno" }}
+      "4":  { "description": "Dezinfekce", "user_access": false, "options": { "0": "Zakázáno", "1": "Povoleno" }}
     }
   },
   "reg_6": {

@@ -131,7 +131,7 @@ class UserManagementController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Last visited device updated successfully.',
+            'message' => __('users.last_visited_device_updated'),
         ]);
     }
 
@@ -150,7 +150,7 @@ class UserManagementController extends Controller
 
         return response()->json([
             'status' => 'error',
-            'message' => 'No last visited device found.',
+            'message' => __('users.no_last_visited_device'),
         ], 404);
     }
 
@@ -167,7 +167,7 @@ class UserManagementController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Last visited device display preference updated successfully.',
+            'message' => __('users.last_visited_device_display_updated'),
         ]);
     }
 
@@ -194,7 +194,7 @@ class UserManagementController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Password reset successfully.',
+            'message' => __('users.password_reset'),
         ]);
     }
 }

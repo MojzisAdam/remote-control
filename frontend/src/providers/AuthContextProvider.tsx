@@ -6,6 +6,7 @@ import { syncLang } from "@/lib/i18n/sync";
 import { useToast } from "@/hooks/use-toast";
 import { registerSessionExpiredCallback } from "@/lib/api/errorHandler";
 import { ApiHandlerResult, handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 
 type AuthContextType = {
 	user: User | null;
@@ -159,20 +160,29 @@ export const AuthContextProvider: React.FC<{ children: React.ReactNode }> = ({ c
 		};
 	}, [user, loading, refreshLoading]);
 
+	// Mirrors `user` so the 401 handler sees the latest value and can react only once
+	// when several requests fail with 401 at the same time.
+	const userRef = useRef<User | null>(user);
 	useEffect(() => {
-		registerSessionExpiredCallback((message) => {
-			if (user) {
-				toast({
-					title: "Session Expired",
-					description: message,
-				});
-				setUser(null);
-				hasAuthRef.current = false;
-				const target = `/login?redirect=${encodeURIComponent(location.pathname)}`;
-				navigate(target, { replace: true });
-			}
+		userRef.current = user;
+	}, [user]);
+
+	useEffect(() => {
+		return registerSessionExpiredCallback(() => {
+			// A 401 for a visitor who is not logged in is expected, not an expired session.
+			if (!userRef.current) return;
+			userRef.current = null;
+
+			toast({
+				title: tApi("modals.sessionExpired.title"),
+				description: tApi("modals.sessionExpired.description"),
+			});
+			setUser(null);
+			hasAuthRef.current = false;
+			const target = `/login?redirect=${encodeURIComponent(location.pathname)}`;
+			navigate(target, { replace: true });
 		});
-	}, [user, location, navigate, toast]);
+	}, [location, navigate, toast]);
 
 	return <AuthContext.Provider value={{ user, setUser, loading, refreshLoading, inAuthVerification, refreshUser }}>{children}</AuthContext.Provider>;
 };

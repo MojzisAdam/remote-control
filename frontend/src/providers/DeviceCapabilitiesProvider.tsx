@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useDeviceTypes } from "@/hooks/useDeviceTypes";
+import { tApi } from "@/lib/i18n/apiMessages";
 import { DeviceType, Device } from "@/api/devices/model";
 
 // Normalized capability structure
@@ -171,10 +172,11 @@ export const DeviceCapabilitiesProvider: React.FC<{
 				});
 				setCapabilities(capabilitiesMap);
 			} else {
-				setError("Failed to load device capabilities");
+				setError(result.status || tApi("deviceTypes.capabilitiesLoadFailed"));
 			}
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Unknown error loading capabilities");
+			console.error("Error loading device capabilities:", err);
+			setError(tApi("deviceTypes.capabilitiesLoadFailed"));
 		} finally {
 			setLoading(false);
 		}

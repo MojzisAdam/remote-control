@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 class AutomationController extends Controller
 {
@@ -104,7 +105,7 @@ class AutomationController extends Controller
 
         $userDeviceIds = $user->devices()->pluck('devices.id');
         if ($deviceIds->diff($userDeviceIds)->isNotEmpty()) {
-            return response()->json(['error' => 'You do not have access to one or more specified devices'], 403);
+            return response()->json(['message' => __('automations.no_device_access')], 403);
         }
 
         DB::beginTransaction();
@@ -158,7 +159,8 @@ class AutomationController extends Controller
             return (new AutomationResource($automation))->response()->setStatusCode(201);
         } catch (\Exception $e) {
             DB::rollback();
-            return response()->json(['error' => 'Failed to create automation: ' . $e->getMessage()], 500);
+            Log::error('Failed to create automation: ' . $e->getMessage());
+            return response()->json(['message' => __('automations.create_failed')], 500);
         }
     }
 
@@ -201,7 +203,7 @@ class AutomationController extends Controller
 
         $userDeviceIds = $user->devices()->pluck('devices.id');
         if ($deviceIds->diff($userDeviceIds)->isNotEmpty()) {
-            return response()->json(['error' => 'You do not have access to one or more specified devices'], 403);
+            return response()->json(['message' => __('automations.no_device_access')], 403);
         }
 
         DB::beginTransaction();
@@ -262,7 +264,8 @@ class AutomationController extends Controller
             return new AutomationResource($automation);
         } catch (\Exception $e) {
             DB::rollback();
-            return response()->json(['error' => 'Failed to update automation: ' . $e->getMessage()], 500);
+            Log::error('Failed to update automation: ' . $e->getMessage());
+            return response()->json(['message' => __('automations.update_failed')], 500);
         }
     }
 
@@ -435,7 +438,7 @@ class AutomationController extends Controller
 
         $automation->delete();
 
-        return response()->json(['message' => 'Automation deleted successfully']);
+        return response()->json(['message' => __('automations.deleted')]);
     }
 
     /**
@@ -448,7 +451,7 @@ class AutomationController extends Controller
         // Prevent enabling draft automations or invalid automations
         if (!$automation->enabled && ($automation->is_draft || !$this->isValidAutomation($automation))) {
             return response()->json([
-                'error' => 'Cannot enable automation: ' . ($automation->is_draft ? 'Draft automations must be completed first' : 'Automation has validation errors'),
+                'message' => __($automation->is_draft ? 'automations.cannot_enable_draft' : 'automations.cannot_enable_invalid'),
                 'enabled' => $automation->enabled
             ], 422);
         }
@@ -456,7 +459,7 @@ class AutomationController extends Controller
         $automation->update(['enabled' => !$automation->enabled]);
 
         return response()->json([
-            'message' => 'Automation ' . ($automation->enabled ? 'enabled' : 'disabled'),
+            'message' => __($automation->enabled ? 'automations.enabled' : 'automations.disabled'),
             'enabled' => $automation->enabled
         ]);
     }

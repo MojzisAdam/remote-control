@@ -1,6 +1,6 @@
 import Axios from "axios";
 import Cookies from "js-cookie";
-import { handleNetworkError, handleCsrfFailure, handleSessionExpired } from "@/lib/api/errorHandler";
+import { handleNetworkError, handleCsrfFailure, handleSessionExpired, createClientError, ClientErrorCode, NetworkErrorType } from "@/lib/api/errorHandler";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 const API_RAW_BASE = import.meta.env.VITE_API_URL_BASE || "http://localhost:8000";
@@ -84,7 +84,7 @@ export const fetchCsrfToken = async () => {
 
 			if (csrfFetchAttempts >= MAX_CSRF_ATTEMPTS) {
 				csrfFailureTimestamp = Date.now();
-				handleCsrfFailure("Unable to secure communication with the server");
+				handleCsrfFailure();
 			}
 
 			return false;
@@ -100,14 +100,14 @@ axios.interceptors.request.use(
 	async (config) => {
 		try {
 			if (!navigator.onLine) {
-				handleNetworkError("You are currently offline. Please check your connection.");
-				return Promise.reject(new Error("Offline - cannot send request"));
+				handleNetworkError(NetworkErrorType.OFFLINE);
+				return Promise.reject(createClientError(ClientErrorCode.OFFLINE, "Offline - cannot send request"));
 			}
 
 			const csrfSuccess = await fetchCsrfToken();
 			if (!csrfSuccess) {
 				console.error("CSRF token fetch failed, aborting request");
-				return Promise.reject(new Error("CSRF token fetch failed, aborting request"));
+				return Promise.reject(createClientError(ClientErrorCode.CSRF_FAILED, "CSRF token fetch failed, aborting request"));
 			}
 
 			if (!config.headers["Content-Type"]) {
@@ -146,12 +146,12 @@ axios.interceptors.response.use(
 				console.warn("Network error (DNS or CORS?) - will attempt CSRF refresh");
 
 				if (!navigator.onLine) {
-					handleNetworkError("You are currently offline. Please check your connection.");
-					return Promise.reject(new Error("Network error - you are offline"));
+					handleNetworkError(NetworkErrorType.OFFLINE);
+					return Promise.reject(createClientError(ClientErrorCode.OFFLINE, "Network error - you are offline"));
 				}
 
 				const timerId = setTimeout(() => {
-					handleNetworkError("Connection issue detected. Please check your network or try refreshing the page.");
+					handleNetworkError(NetworkErrorType.CONNECTION);
 				}, 2000);
 
 				try {
@@ -172,7 +172,7 @@ axios.interceptors.response.use(
 					console.error("Session refresh failed:", refreshError);
 				}
 
-				return Promise.reject(new Error("Network error - please check your connection or refresh the page"));
+				return Promise.reject(createClientError(ClientErrorCode.NETWORK, "Network error - please check your connection or refresh the page"));
 			}
 			return Promise.reject(error);
 		}
@@ -199,7 +199,7 @@ axios.interceptors.response.use(
 
 			case 401: // Unauthorized
 				console.warn("Authentication required");
-				handleSessionExpired("Session expired. Please log in again.");
+				handleSessionExpired();
 				break;
 
 			case 403: // Forbidden

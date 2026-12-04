@@ -1,0 +1,145 @@
+{
+    "network": {
+        "offline": "Jste offline. Zkontrolujte připojení k internetu a zkuste to znovu.",
+        "serverUnreachable": "Nelze se připojit k serveru. Vaše připojení k internetu zřejmě funguje, server tedy může být dočasně nedostupný. Zkuste to prosím za chvíli.",
+        "timeout": "Server neodpověděl včas. Zkuste to prosím znovu. Pokud se to opakuje, server může být přetížený.",
+        "canceled": "Požadavek byl zrušen.",
+        "secureConnectionFailed": "Nepodařilo se navázat zabezpečené spojení se serverem. Obnovte prosím stránku. Pokud problém přetrvává, ověřte, že máte pro tento web povolené cookies.",
+        "connectionIssue": "Spojení se serverem bylo přerušeno. Zkontrolujte síť nebo obnovte stránku.",
+        "unexpected": "V aplikaci došlo k neočekávané chybě. Obnovte prosím stránku a zkuste to znovu."
+    },
+    "http": {
+        "400": "Požadavek se nepodařilo zpracovat. Zkontrolujte zadané údaje a zkuste to znovu.",
+        "401": "Nejste přihlášeni nebo vaše relace vypršela. Přihlaste se prosím znovu.",
+        "403": "K provedení této akce nemáte oprávnění.",
+        "404": "Požadovaná položka nebyla nalezena. Mohla být smazána, nebo k ní již nemáte přístup.",
+        "408": "Server neodpověděl včas. Zkuste to prosím znovu.",
+        "409": "Data se mezitím změnila. Obnovte prosím stránku a zkuste to znovu.",
+        "413": "Odeslaná data jsou příliš velká.",
+        "419": "Platnost relace se serverem vypršela. Obnovte prosím stránku a zkuste to znovu.",
+        "422": "Zadané údaje nejsou platné. Zkontrolujte prosím formulář.",
+        "429": "Příliš mnoho požadavků v krátkém čase. Chvíli počkejte a zkuste to znovu.",
+        "500": "Na serveru došlo k neočekávané chybě. Zkuste to prosím později.",
+        "502": "Server je dočasně nedostupný. Zkuste to prosím za chvíli.",
+        "503": "Služba je dočasně nedostupná, pravděpodobně kvůli údržbě. Zkuste to prosím za pár minut.",
+        "504": "Server neodpověděl včas. Zkuste to prosím za chvíli.",
+        "default": "Něco se pokazilo (chyba {{status}}). Zkuste to prosím znovu.",
+        "unknown": "Něco se pokazilo. Zkuste to prosím znovu."
+    },
+    "modals": {
+        "networkErrorTitle": "Problém s připojením",
+        "offline": {
+            "titleOffline": "Jste offline",
+            "titleOnline": "Připojení obnoveno",
+            "descriptionOffline": "Vaše zařízení není připojené k internetu. Zkontrolujte Wi‑Fi nebo mobilní data. Jakmile budete opět online, toto okno se aktualizuje.",
+            "descriptionOnline": "Připojení bylo obnoveno. Pro pokračování znovu načtěte stránku.",
+            "close": "Zavřít",
+            "reload": "Znovu načíst stránku"
+        },
+        "csrf": {
+            "title": "Nepodařilo se bezpečně připojit",
+            "description": "Aplikaci se nepodařilo navázat zabezpečené spojení se serverem. Obvykle se to stane po delší nečinnosti nebo při krátkém výpadku serveru. Pro pokračování obnovte stránku.",
+            "refresh": "Obnovit stránku"
+        },
+        "sessionExpired": {
+            "title": "Relace vypršela",
+            "description": "Byli jste odhlášeni, nejspíše kvůli nečinnosti nebo odhlášení v jiné záložce. Pro pokračování se prosím znovu přihlaste."
+        }
+    },
+    "devices": {
+        "listFetched": "Zařízení byla načtena.",
+        "listNotFound": "Nebyla nalezena žádná zařízení.",
+        "summaryFetched": "Přehled byl načten.",
+        "fetched": "Zařízení bylo načteno.",
+        "notFound": "Zařízení nebylo nalezeno. Mohlo být odebráno, nebo k němu již nemáte přístup.",
+        "added": "Zařízení bylo úspěšně přidáno.",
+        "updated": "Zařízení bylo úspěšně aktualizováno.",
+        "noPermissionUpdate": "Nemáte oprávnění měnit toto zařízení.",
+        "descriptionUpdated": "Popis zařízení byl úspěšně aktualizován.",
+        "noPermissionEdit": "Nemáte oprávnění upravovat popis tohoto zařízení.",
+        "favoritesFetched": "Oblíbená zařízení byla načtena.",
+        "noFavorites": "Zatím nemáte žádná oblíbená zařízení.",
+        "favoritesReordered": "Pořadí oblíbených zařízení bylo uloženo.",
+        "favoritesReorderFailed": "Pořadí oblíbených zařízení se nepodařilo uložit. Zkuste to prosím později.",
+        "removed": "Zařízení bylo úspěšně odebráno.",
+        "noPermissionRemove": "Nemáte oprávnění odebrat toto zařízení.",
+        "usersFetched": "Uživatelé zařízení byli načteni.",
+        "addedToList": "Zařízení bylo přidáno do vašeho seznamu.",
+        "addedToUser": "Zařízení bylo přidáno uživateli.",
+        "versionsUpdated": "Verze zařízení byly úspěšně aktualizovány."
+    },
+    "deviceTypes": {
+        "listFetched": "Typy zařízení byly načteny.",
+        "listNotFound": "Nebyly nalezeny žádné typy zařízení.",
+        "fetched": "Typ zařízení byl načten.",
+        "notFound": "Typ zařízení nebyl nalezen. Mohl být smazán.",
+        "created": "Typ zařízení byl úspěšně vytvořen.",
+        "updated": "Typ zařízení byl úspěšně aktualizován.",
+        "deleted": "Typ zařízení byl úspěšně smazán.",
+        "noPermissionCreate": "Nemáte oprávnění vytvářet typy zařízení.",
+        "noPermissionUpdate": "Nemáte oprávnění upravovat typy zařízení.",
+        "noPermissionDelete": "Nemáte oprávnění mazat typy zařízení.",
+        "invalidData": "Některé zadané hodnoty nejsou platné. Zkontrolujte zvýrazněná pole a zkuste to znovu.",
+        "inUse": "Tento typ zařízení nelze smazat, protože jej stále používají některá zařízení. Nejprve jim přiřaďte jiný typ.",
+        "capabilitiesFetched": "Funkce zařízení byly načteny.",
+        "capabilitiesNotFound": "Zařízení nebylo nalezeno, nebo nemá přiřazený typ zařízení.",
+        "capabilitiesLoadFailed": "Nepodařilo se načíst funkce zařízení. Obnovte prosím stránku."
+    },
+    "history": {
+        "loaded": "Historie zařízení byla načtena.",
+        "pageLoaded": "Stránka historie zařízení byla načtena.",
+        "preferencesLoaded": "Nastavení grafů bylo načteno.",
+        "preferencesSaved": "Nastavení grafů bylo uloženo.",
+        "customGraphsLoaded": "Vlastní grafy byly načteny.",
+        "customGraphCreated": "Vlastní graf byl úspěšně vytvořen.",
+        "customGraphUpdated": "Vlastní graf byl aktualizován.",
+        "customGraphDeleted": "Vlastní graf byl smazán.",
+        "monthlyTemperatureLoaded": "Měsíční teplotní data byla načtena."
+    },
+    "parameterLogs": {
+        "logged": "Změna parametru byla zaznamenána.",
+        "logFailed": "Změnu parametru se nepodařilo zaznamenat.",
+        "fetched": "Záznam změn parametrů byl načten.",
+        "notFound": "Nebyly nalezeny žádné změny parametrů."
+    },
+    "notifications": {
+        "fetched": "Oznámení byla načtena.",
+        "notFound": "Nebyla nalezena žádná oznámení.",
+        "unseenFetched": "Nepřečtená oznámení byla načtena.",
+        "noUnseen": "Nemáte žádná nepřečtená oznámení.",
+        "deviceFetched": "Oznámení zařízení byla načtena.",
+        "moreFetched": "Další oznámení byla načtena.",
+        "noDeviceNotifications": "Pro toto zařízení nejsou žádná oznámení.",
+        "markedSeen": "Oznámení bylo označeno jako přečtené.",
+        "notificationNotFound": "Oznámení nebylo nalezeno. Mohlo být smazáno.",
+        "allMarkedSeen": "Všechna oznámení byla označena jako přečtená.",
+        "markAllFailed": "Oznámení se nepodařilo označit jako přečtená.",
+        "deviceAllMarkedSeen": "Všechna oznámení zařízení byla označena jako přečtená.",
+        "markDeviceAllFailed": "Oznámení zařízení se nepodařilo označit jako přečtená."
+    },
+    "remoteControl": {
+        "sessionStarted": "Relace vzdáleného ovládání byla zahájena.",
+        "sessionStartFailed": "Relaci vzdáleného ovládání se nepodařilo zahájit.",
+        "sessionEnded": "Relace vzdáleného ovládání byla ukončena.",
+        "sessionEndFailed": "Relaci vzdáleného ovládání se nepodařilo ukončit.",
+        "connectionCheckFailed": "Nepodařilo se ověřit připojení zařízení.",
+        "dataFetchFailed": "Nepodařilo se načíst data ze zařízení.",
+        "parameterUpdated": "Parametr {{register}} byl odeslán do zařízení.",
+        "parameterInvalid": "Hodnota parametru není platná.",
+        "parameterUpdateFailed": "Parametr se nepodařilo změnit."
+    },
+    "users": {
+        "fetched": "Uživatelé byli načteni.",
+        "created": "Uživatelský účet byl úspěšně vytvořen.",
+        "updated": "Uživatel byl úspěšně aktualizován.",
+        "deleted": "Uživatel byl úspěšně smazán.",
+        "lastVisitedUpdated": "Naposledy navštívené zařízení bylo aktualizováno.",
+        "lastVisitedDisplayEnabled": "Naposledy navštívené zařízení se bude zobrazovat.",
+        "lastVisitedDisplayDisabled": "Naposledy navštívené zařízení se již nebude zobrazovat.",
+        "unauthorized": "Nejste přihlášeni. Přihlaste se prosím znovu.",
+        "passwordReset": "Heslo bylo úspěšně obnoveno. Uživatel bude při příštím přihlášení vyzván k jeho změně."
+    },
+    "preferences": {
+        "languageSaved": "Preferovaný jazyk byl uložen."
+    }
+}

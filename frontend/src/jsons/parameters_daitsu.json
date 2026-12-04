@@ -111,7 +111,7 @@
       "7":  { "description": "Silent mode level", "user_access": false, "options": { "0": "Level 1", "1": "Level 2" }},
       "6":  { "description": "Silent mode active", "options": { "0": "Inactive", "1": "Active" }},
       "5":  { "description": "Away holiday", "user_access": false, "options": { "0": "Normal", "1": "Away" }},
-      "4":  { "description": "Disinfection", "options": { "0": "Disabled", "1": "Enabled" }}
+      "4":  { "description": "Disinfection", "user_access": false, "options": { "0": "Disabled", "1": "Enabled" }}
     }
   },
   "reg_6": {

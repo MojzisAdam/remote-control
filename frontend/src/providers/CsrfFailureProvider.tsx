@@ -2,8 +2,10 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, RefreshCcw, Wifi, WifiOff } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
-import { registerNetworkErrorCallback, registerCsrfFailureCallback, registerSessionExpiredCallback } from "@/lib/api/errorHandler";
+import { registerNetworkErrorCallback, registerCsrfFailureCallback, NetworkErrorType } from "@/lib/api/errorHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 
 interface ErrorAlertContextProps {
 	showCsrfModal: boolean;
@@ -27,6 +29,8 @@ export const useErrorAlert = () => useContext(ErrorAlertContext);
 
 // --- CSRF Failure Modal ---
 const CsrfFailureModal: React.FC<{ onClose: () => void; onRefresh: () => void }> = ({ onClose, onRefresh }) => {
+	const { t } = useTranslation("api");
+
 	return (
 		<Dialog
 			open={true}
@@ -36,9 +40,9 @@ const CsrfFailureModal: React.FC<{ onClose: () => void; onRefresh: () => void }>
 				<DialogHeader className="space-y-4">
 					<DialogTitle className="flex items-center gap-2 text-destructive">
 						<AlertCircle className="h-5 w-5" />
-						Session Expired
+						{t("modals.csrf.title")}
 					</DialogTitle>
-					<DialogDescription>Session with the server expired. Please refresh the page.</DialogDescription>
+					<DialogDescription>{t("modals.csrf.description")}</DialogDescription>
 				</DialogHeader>
 				<DialogFooter className="sm:justify-center mt-4 flex justify-end">
 					<Button
@@ -46,7 +50,7 @@ const CsrfFailureModal: React.FC<{ onClose: () => void; onRefresh: () => void }>
 						variant="default"
 					>
 						<RefreshCcw className="h-4 w-4 mr-2" />
-						Refresh Page
+						{t("modals.csrf.refresh")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
@@ -56,6 +60,7 @@ const CsrfFailureModal: React.FC<{ onClose: () => void; onRefresh: () => void }>
 
 // --- Offline Modal ---
 const OfflineModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+	const { t } = useTranslation("api");
 	const [isOnline, setIsOnline] = useState(navigator.onLine);
 
 	const handleRefreshPage = () => {
@@ -84,18 +89,16 @@ const OfflineModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 				<DialogHeader className="space-y-4">
 					<DialogTitle className="flex items-center gap-2 text-amber-500">
 						{isOnline ? <Wifi className="h-5 w-5" /> : <WifiOff className="h-5 w-5" />}
-						{isOnline ? "Connection Available" : "You Are Offline"}
+						{isOnline ? t("modals.offline.titleOnline") : t("modals.offline.titleOffline")}
 					</DialogTitle>
-					<DialogDescription>
-						{isOnline ? "Your connection has been restored. Please reload the page to continue." : "You are currently offline. Please check your internet connection and try again."}
-					</DialogDescription>
+					<DialogDescription>{isOnline ? t("modals.offline.descriptionOnline") : t("modals.offline.descriptionOffline")}</DialogDescription>
 				</DialogHeader>
 				<DialogFooter className="sm:justify-center mt-4 flex justify-end gap-2">
 					<Button
 						onClick={onClose}
 						variant="outline"
 					>
-						Close
+						{t("modals.offline.close")}
 					</Button>
 					<Button
 						onClick={handleRefreshPage}
@@ -103,36 +106,7 @@ const OfflineModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 						disabled={!isOnline}
 					>
 						<RefreshCcw className="h-4 w-4 mr-2" />
-						Reload Page
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
-	);
-};
-
-// --- Session Expired Modal ---
-const SessionExpiredModal: React.FC<{ onClose: () => void; onRefresh: () => void }> = ({ onClose, onRefresh }) => {
-	return (
-		<Dialog
-			open={true}
-			onOpenChange={onClose}
-		>
-			<DialogContent className="sm:max-w-md">
-				<DialogHeader className="space-y-4">
-					<DialogTitle className="flex items-center gap-2 text-destructive">
-						<AlertCircle className="h-5 w-5" />
-						Session Expired
-					</DialogTitle>
-					<DialogDescription>Your session has expired. Please log in again to continue.</DialogDescription>
-				</DialogHeader>
-				<DialogFooter className="sm:justify-center mt-4 flex justify-end">
-					<Button
-						onClick={onRefresh}
-						variant="default"
-					>
-						<RefreshCcw className="h-4 w-4 mr-2" />
-						Login Again
+						{t("modals.offline.reload")}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
@@ -144,30 +118,32 @@ const SessionExpiredModal: React.FC<{ onClose: () => void; onRefresh: () => void
 export const ErrorAlertProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 	const [showCsrfModal, setShowCsrfModal] = useState(false);
 	const [showOfflineModal, setShowOfflineModal] = useState(false);
-	const [showSessionExpiredModal, setShowSessionExpiredModal] = useState(false);
 	const [retryOfflineRequest, setRetryOfflineRequest] = useState<() => void>(() => () => {});
 	const { toast } = useToast();
 
+	// Session expiry (401) is handled by AuthContextProvider, which knows whether a user was
+	// logged in and redirects to /login while keeping the current page as ?redirect=.
 	useEffect(() => {
-		registerNetworkErrorCallback((message) => {
-			if (message.includes("offline")) {
+		const unsubscribeNetwork = registerNetworkErrorCallback((type: string) => {
+			if (type === NetworkErrorType.OFFLINE) {
 				setShowOfflineModal(true);
 			} else {
 				toast({
 					variant: "destructive",
-					title: "Network Error",
-					description: message,
+					title: tApi("modals.networkErrorTitle"),
+					description: tApi("network.connectionIssue"),
 				});
 			}
 		});
 
-		registerCsrfFailureCallback((_message) => {
+		const unsubscribeCsrf = registerCsrfFailureCallback(() => {
 			setShowCsrfModal(true);
 		});
 
-		registerSessionExpiredCallback((_message) => {
-			setShowSessionExpiredModal(true);
-		});
+		return () => {
+			unsubscribeNetwork();
+			unsubscribeCsrf();
+		};
 	}, [toast]);
 
 	const handleCsrfModalClose = () => {
@@ -178,16 +154,8 @@ export const ErrorAlertProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 		setShowOfflineModal(false);
 	};
 
-	const handleSessionExpiredModalClose = () => {
-		setShowSessionExpiredModal(false);
-	};
-
 	const handleRefreshPage = () => {
 		window.location.reload();
-	};
-
-	const handleLoginAgain = () => {
-		window.location.href = "/login";
 	};
 
 	return (
@@ -209,12 +177,6 @@ export const ErrorAlertProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 				/>
 			)}
 			{showOfflineModal && <OfflineModal onClose={handleOfflineModalClose} />}
-			{showSessionExpiredModal && (
-				<SessionExpiredModal
-					onClose={handleSessionExpiredModalClose}
-					onRefresh={handleLoginAgain}
-				/>
-			)}
 		</ErrorAlertContext.Provider>
 	);
 };

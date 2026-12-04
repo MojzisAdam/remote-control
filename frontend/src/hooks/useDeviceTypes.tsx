@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { listDeviceTypes, getDeviceType, createDeviceType, updateDeviceType, deleteDeviceType, getDevicesByType, getDeviceCapabilities } from "@/api/devices/actions";
 import { ApiHandlerResult, handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 import { DeviceType, Device } from "@/api/devices/model";
 
 type UpdateDeviceTypePayload = {
@@ -29,9 +30,9 @@ export const useDeviceTypes = () => {
 			setLoading(true);
 			const result = await handleApiRequest({
 				apiCall: () => listDeviceTypes(search),
-				successMessage: "Device types fetched successfully",
+				successMessage: tApi("deviceTypes.listFetched"),
 				statusHandlers: {
-					404: () => setError("Device types not found."),
+					404: () => setError(tApi("deviceTypes.listNotFound")),
 				},
 			});
 			if (result.success) {
@@ -50,9 +51,9 @@ export const useDeviceTypes = () => {
 			setLoading(true);
 			const result = await handleApiRequest({
 				apiCall: () => getDeviceType(id),
-				successMessage: "Device type fetched successfully",
+				successMessage: tApi("deviceTypes.fetched"),
 				statusHandlers: {
-					404: () => setError("Device type not found."),
+					404: () => setError(tApi("deviceTypes.notFound")),
 				},
 			});
 			if (result.success) {
@@ -71,10 +72,10 @@ export const useDeviceTypes = () => {
 			setLoading(true);
 			const result = await handleApiRequest({
 				apiCall: () => createDeviceType(data),
-				successMessage: "Device type created successfully",
+				successMessage: tApi("deviceTypes.created"),
 				statusHandlers: {
-					403: () => setError("You don't have permission to create device types."),
-					422: () => setError("Invalid data provided."),
+					403: () => setError(tApi("deviceTypes.noPermissionCreate")),
+					422: () => setError(tApi("deviceTypes.invalidData")),
 				},
 			});
 			if (result.success) {
@@ -94,11 +95,11 @@ export const useDeviceTypes = () => {
 			setLoading(true);
 			const result = await handleApiRequest({
 				apiCall: () => updateDeviceType(id, data),
-				successMessage: "Device type updated successfully",
+				successMessage: tApi("deviceTypes.updated"),
 				statusHandlers: {
-					403: () => setError("You don't have permission to update device types."),
-					404: () => setError("Device type not found."),
-					422: () => setError("Invalid data provided."),
+					403: () => setError(tApi("deviceTypes.noPermissionUpdate")),
+					404: () => setError(tApi("deviceTypes.notFound")),
+					422: () => setError(tApi("deviceTypes.invalidData")),
 				},
 			});
 			if (result.success) {
@@ -122,11 +123,11 @@ export const useDeviceTypes = () => {
 			setLoading(true);
 			const result = await handleApiRequest({
 				apiCall: () => deleteDeviceType(id),
-				successMessage: "Device type deleted successfully",
+				successMessage: tApi("deviceTypes.deleted"),
 				statusHandlers: {
-					403: () => setError("You don't have permission to delete device types."),
-					404: () => setError("Device type not found."),
-					422: () => setError("Cannot delete device type that is currently in use."),
+					403: () => setError(tApi("deviceTypes.noPermissionDelete")),
+					404: () => setError(tApi("deviceTypes.notFound")),
+					422: () => setError(tApi("deviceTypes.inUse")),
 				},
 			});
 			if (result.success) {
@@ -150,9 +151,9 @@ export const useDeviceTypes = () => {
 			setLoading(true);
 			const result = await handleApiRequest({
 				apiCall: () => getDevicesByType(typeId),
-				successMessage: "Devices fetched successfully",
+				successMessage: tApi("devices.listFetched"),
 				statusHandlers: {
-					404: () => setError("Device type not found."),
+					404: () => setError(tApi("deviceTypes.notFound")),
 				},
 			});
 			if (result.success) {
@@ -171,9 +172,9 @@ export const useDeviceTypes = () => {
 			setLoading(true);
 			const result = await handleApiRequest({
 				apiCall: () => getDeviceCapabilities(deviceId),
-				successMessage: "Device capabilities fetched successfully",
+				successMessage: tApi("deviceTypes.capabilitiesFetched"),
 				statusHandlers: {
-					404: () => setError("Device not found or no device type assigned."),
+					404: () => setError(tApi("deviceTypes.capabilitiesNotFound")),
 				},
 			});
 			setLoading(false);

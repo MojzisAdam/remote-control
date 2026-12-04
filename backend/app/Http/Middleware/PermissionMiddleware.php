@@ -15,7 +15,7 @@ class PermissionMiddleware
     public function handle(Request $request, Closure $next, $permission): Response
     {
         if (!$request->user() || !$request->user()->hasPermissionTo($permission)) {
-            return response()->json(['message' => 'Forbidden: Insufficient permission'], 403);
+            return response()->json(['message' => __('errors.insufficient_permission')], 403);
         }
 
         return $next($request);

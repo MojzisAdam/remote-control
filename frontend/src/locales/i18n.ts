@@ -12,7 +12,7 @@ i18next
 	.init({
 		interpolation: { escapeValue: false },
 		fallbackLng: "cs",
-		ns: ["global", "user", "dashboard", "cimErrors", "daitsuErrors"],
+		ns: ["global", "api", "user", "dashboard", "cimErrors", "daitsuErrors"],
 		defaultNS: "global",
 		supportedLngs: ["cs", "en"],
 		lowerCaseLng: true,

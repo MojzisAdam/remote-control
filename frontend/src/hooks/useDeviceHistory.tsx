@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { handleApiRequest, ApiHandlerResult } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 import {
 	fetchDeviceHistory,
 	fetchUserGraphPreferences,
@@ -29,7 +30,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchDeviceHistory(deviceId, fromDate, toDate),
-			successMessage: "Device history loaded successfully.",
+			successMessage: tApi("history.loaded"),
 		});
 		if (result.success) {
 			if (result.data.data) deviceHistoryRef.current = result.data.data;
@@ -42,7 +43,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchPaginatedDeviceHistory(deviceId, page, perPage, fromDate, toDate, errorOnly),
-			successMessage: "Paginated device history loaded successfully.",
+			successMessage: tApi("history.pageLoaded"),
 		});
 		if (result.success && result.data.data) {
 			deviceHistoryRef.current = result.data.data;
@@ -56,7 +57,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchUserGraphPreferences(deviceId),
-			successMessage: "Graph preferences loaded.",
+			successMessage: tApi("history.preferencesLoaded"),
 		});
 		if (result.success) {
 			setHiddenLines(result.data);
@@ -71,7 +72,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateUserGraphPreferences(deviceId, hiddenLines),
-			successMessage: "Graph preferences saved.",
+			successMessage: tApi("history.preferencesSaved"),
 		});
 		if (result.success) {
 			setHiddenLines(hiddenLines);
@@ -85,7 +86,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchUserCustomGraphs(deviceId),
-			successMessage: "Custom graphs loaded.",
+			successMessage: tApi("history.customGraphsLoaded"),
 		});
 		if (result.success) {
 			setCustomGraphs(result.data.data);
@@ -99,7 +100,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchCustomGraphData(deviceId, selectedMetrics, from, to),
-			successMessage: "Device history loaded successfully.",
+			successMessage: tApi("history.loaded"),
 		});
 		if (result.success) {
 			customGraphDataRef.current = result.data;
@@ -114,7 +115,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => createCustomGraph(graphData),
-			successMessage: "Custom graph created successfully.",
+			successMessage: tApi("history.customGraphCreated"),
 		});
 		setLoading(false);
 		return result;
@@ -125,7 +126,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => updateCustomGraph(graphId, graphData),
-			successMessage: "Custom graph updated.",
+			successMessage: tApi("history.customGraphUpdated"),
 		});
 		if (result.success) {
 			if (result.success) {
@@ -144,7 +145,7 @@ export const useDeviceHistory = () => {
 			onSuccess: () => {
 				setCustomGraphs((prev) => prev.filter((graph) => graph.id !== graphId));
 			},
-			successMessage: "Custom graph deleted.",
+			successMessage: tApi("history.customGraphDeleted"),
 		});
 		setLoading(false);
 		return result;
@@ -154,7 +155,7 @@ export const useDeviceHistory = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchMonthlyAverageTemperatures(deviceId),
-			successMessage: "Monthly temperature data loaded.",
+			successMessage: tApi("history.monthlyTemperatureLoaded"),
 		});
 
 		if (result.success && result.data) {

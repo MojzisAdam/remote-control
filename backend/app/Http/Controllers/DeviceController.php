@@ -299,8 +299,9 @@ class DeviceController extends Controller
             return response()->json(['status' => 'success', 'message' => __('devices.favourite_order_updated')]);
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Favourite order update failed: ' . $e->getMessage());
 
-            return response()->json(['status' => 'error', 'message' => __('devices.favourite_order_update_failed') . ' ' . $e->getMessage()], 500);
+            return response()->json(['status' => 'error', 'message' => __('devices.favourite_order_update_failed')], 500);
         }
     }
 

@@ -1,0 +1,145 @@
+{
+    "network": {
+        "offline": "You are offline. Check your internet connection and try again.",
+        "serverUnreachable": "Cannot connect to the server. Your internet connection seems to work, so the server may be temporarily unavailable. Please try again in a moment.",
+        "timeout": "The server did not respond in time. Please try again. If this keeps happening, the server may be overloaded.",
+        "canceled": "The request was canceled.",
+        "secureConnectionFailed": "Could not establish a secure connection with the server. Please refresh the page. If the problem persists, make sure cookies are allowed for this site.",
+        "connectionIssue": "Connection to the server was interrupted. Check your network or refresh the page.",
+        "unexpected": "An unexpected error occurred in the application. Please refresh the page and try again."
+    },
+    "http": {
+        "400": "The request could not be processed. Please check the entered data and try again.",
+        "401": "You are not logged in or your session has expired. Please log in again.",
+        "403": "You do not have permission to perform this action.",
+        "404": "The requested item was not found. It may have been deleted, or you no longer have access to it.",
+        "408": "The server took too long to respond. Please try again.",
+        "409": "The data was changed in the meantime. Please refresh the page and try again.",
+        "413": "The submitted data is too large.",
+        "419": "Your session with the server has expired. Please refresh the page and try again.",
+        "422": "The provided data is invalid. Please check your input.",
+        "429": "Too many requests in a short time. Please wait a moment and try again.",
+        "500": "An unexpected error occurred on the server. Please try again later.",
+        "502": "The server is temporarily unreachable. Please try again in a moment.",
+        "503": "The service is temporarily unavailable, possibly due to maintenance. Please try again in a few minutes.",
+        "504": "The server did not respond in time. Please try again in a moment.",
+        "default": "Something went wrong (error {{status}}). Please try again.",
+        "unknown": "Something went wrong. Please try again."
+    },
+    "modals": {
+        "networkErrorTitle": "Connection problem",
+        "offline": {
+            "titleOffline": "You are offline",
+            "titleOnline": "Connection restored",
+            "descriptionOffline": "Your device is not connected to the internet. Check your Wi‑Fi or mobile data. This window will update once you are back online.",
+            "descriptionOnline": "Your connection has been restored. Reload the page to continue.",
+            "close": "Close",
+            "reload": "Reload page"
+        },
+        "csrf": {
+            "title": "Could not connect securely",
+            "description": "The application could not establish a secure connection with the server. This usually happens after a long period of inactivity or a short server outage. Refresh the page to continue.",
+            "refresh": "Refresh page"
+        },
+        "sessionExpired": {
+            "title": "Session expired",
+            "description": "You have been logged out, most likely due to inactivity or logging out in another tab. Please log in again to continue."
+        }
+    },
+    "devices": {
+        "listFetched": "Devices loaded.",
+        "listNotFound": "No devices found.",
+        "summaryFetched": "Summary loaded.",
+        "fetched": "Device loaded.",
+        "notFound": "Device not found. It may have been removed, or you no longer have access to it.",
+        "added": "Device added successfully.",
+        "updated": "Device updated successfully.",
+        "noPermissionUpdate": "You do not have permission to change this device.",
+        "descriptionUpdated": "Device description updated successfully.",
+        "noPermissionEdit": "You do not have permission to edit this device's description.",
+        "favoritesFetched": "Favourite devices loaded.",
+        "noFavorites": "You have no favourite devices yet.",
+        "favoritesReordered": "Favourite devices reordered successfully.",
+        "favoritesReorderFailed": "The order of favourite devices could not be saved. Please try again later.",
+        "removed": "Device removed successfully.",
+        "noPermissionRemove": "You do not have permission to remove this device.",
+        "usersFetched": "Device users loaded.",
+        "addedToList": "Device added to your list successfully.",
+        "addedToUser": "Device added to the user successfully.",
+        "versionsUpdated": "Device versions updated successfully."
+    },
+    "deviceTypes": {
+        "listFetched": "Device types loaded.",
+        "listNotFound": "No device types found.",
+        "fetched": "Device type loaded.",
+        "notFound": "Device type not found. It may have been deleted.",
+        "created": "Device type created successfully.",
+        "updated": "Device type updated successfully.",
+        "deleted": "Device type deleted successfully.",
+        "noPermissionCreate": "You do not have permission to create device types.",
+        "noPermissionUpdate": "You do not have permission to edit device types.",
+        "noPermissionDelete": "You do not have permission to delete device types.",
+        "invalidData": "Some of the entered values are invalid. Check the highlighted fields and try again.",
+        "inUse": "This device type cannot be deleted because some devices still use it. Assign those devices a different type first.",
+        "capabilitiesFetched": "Device capabilities loaded.",
+        "capabilitiesNotFound": "Device not found, or it has no device type assigned.",
+        "capabilitiesLoadFailed": "Failed to load the device capabilities. Please refresh the page."
+    },
+    "history": {
+        "loaded": "Device history loaded.",
+        "pageLoaded": "Device history page loaded.",
+        "preferencesLoaded": "Graph preferences loaded.",
+        "preferencesSaved": "Graph preferences saved.",
+        "customGraphsLoaded": "Custom graphs loaded.",
+        "customGraphCreated": "Custom graph created successfully.",
+        "customGraphUpdated": "Custom graph updated.",
+        "customGraphDeleted": "Custom graph deleted.",
+        "monthlyTemperatureLoaded": "Monthly temperature data loaded."
+    },
+    "parameterLogs": {
+        "logged": "Parameter change logged.",
+        "logFailed": "The parameter change could not be logged.",
+        "fetched": "Parameter change log loaded.",
+        "notFound": "No parameter changes found."
+    },
+    "notifications": {
+        "fetched": "Notifications loaded.",
+        "notFound": "No notifications found.",
+        "unseenFetched": "Unread notifications loaded.",
+        "noUnseen": "You have no unread notifications.",
+        "deviceFetched": "Device notifications loaded.",
+        "moreFetched": "More notifications loaded.",
+        "noDeviceNotifications": "There are no notifications for this device.",
+        "markedSeen": "Notification marked as read.",
+        "notificationNotFound": "Notification not found. It may have been deleted.",
+        "allMarkedSeen": "All notifications marked as read.",
+        "markAllFailed": "Failed to mark notifications as read.",
+        "deviceAllMarkedSeen": "All device notifications marked as read.",
+        "markDeviceAllFailed": "Failed to mark device notifications as read."
+    },
+    "remoteControl": {
+        "sessionStarted": "Remote control session started.",
+        "sessionStartFailed": "The remote control session could not be started.",
+        "sessionEnded": "Remote control session ended.",
+        "sessionEndFailed": "The remote control session could not be ended.",
+        "connectionCheckFailed": "Failed to check the device connection.",
+        "dataFetchFailed": "Failed to load data from the device.",
+        "parameterUpdated": "Parameter {{register}} was sent to the device.",
+        "parameterInvalid": "The parameter value is not valid.",
+        "parameterUpdateFailed": "The parameter could not be changed."
+    },
+    "users": {
+        "fetched": "Users loaded.",
+        "created": "User account created successfully.",
+        "updated": "User updated successfully.",
+        "deleted": "User deleted successfully.",
+        "lastVisitedUpdated": "Last visited device updated.",
+        "lastVisitedDisplayEnabled": "The last visited device will now be shown.",
+        "lastVisitedDisplayDisabled": "The last visited device will no longer be shown.",
+        "unauthorized": "You are not logged in. Please log in again.",
+        "passwordReset": "Password reset successfully. The user will be asked to change it at the next login."
+    },
+    "preferences": {
+        "languageSaved": "Preferred language saved."
+    }
+}

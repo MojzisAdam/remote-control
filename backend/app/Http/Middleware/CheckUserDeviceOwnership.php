@@ -17,7 +17,7 @@ class CheckUserDeviceOwnership
         $deviceId = $request->route('deviceId');
 
         if (!$deviceId) {
-            return response()->json(['message' => 'Device not found.'], 404);
+            return response()->json(['message' => __('devices.not_found')], 404);
         }
 
         $user = Auth::user();
@@ -25,7 +25,7 @@ class CheckUserDeviceOwnership
         $deviceExists = $user->devices()->where('device_id', $deviceId)->exists();
 
         if (!$deviceExists) {
-            return response()->json(['message' => 'Device not found.'], 404);
+            return response()->json(['message' => __('devices.not_found_in_your_list')], 404);
         }
 
         return $next($request);

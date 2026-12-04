@@ -20,7 +20,7 @@ class CustomVerifyEmail
         $user = User::find($request->route('id'));
 
         if (!$user) {
-            return response()->json(['message' => 'Invalid user ID'], 403);
+            return response()->json(['message' => __('users.invalid_verification_user')], 403);
         }
 
         if (
@@ -29,17 +29,17 @@ class CustomVerifyEmail
                 sha1($user->getEmailForVerification())
             )
         ) {
-            return response()->json(['message' => 'Invalid verification link'], 403);
+            return response()->json(['message' => __('users.invalid_verification_link')], 403);
         }
 
         if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email already verified']);
+            return response()->json(['message' => __('auth.already_verified')]);
         }
 
         if ($user->markEmailAsVerified()) {
             event(new Verified($user));
         }
 
-        return response()->json(['message' => 'Email verified successfully']);
+        return response()->json(['message' => __('auth.verified')]);
     }
 }

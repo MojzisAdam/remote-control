@@ -156,7 +156,7 @@ class TrafficAnalyticsController extends Controller
         if ($pendingCount === 0) {
             return response()->json([
                 'success' => true,
-                'message' => 'No log entries found older than the cutoff date.',
+                'message' => __('traffic.no_logs_to_delete', ['date' => $cutoffDate->toDateTimeString()]),
                 'deleted_count' => 0,
                 'cutoff_date' => $cutoffDate->toDateTimeString(),
             ]);
@@ -175,7 +175,7 @@ class TrafficAnalyticsController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => "Successfully deleted {$deletedCount} log entries older than {$cutoffDate->toDateTimeString()}.",
+                'message' => trans_choice('traffic.logs_deleted', $deletedCount, ['date' => $cutoffDate->toDateTimeString()]),
                 'deleted_count' => $deletedCount,
                 'cutoff_date' => $cutoffDate->toDateTimeString(),
             ]);
@@ -185,7 +185,7 @@ class TrafficAnalyticsController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while deleting logs. Please try again.',
+                'message' => __('traffic.logs_delete_failed'),
             ], 500);
         }
     }

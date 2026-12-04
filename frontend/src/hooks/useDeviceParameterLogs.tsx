@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 import { logParameterChange, fetchParameterLogs } from "@/api/devices/actions";
 import { DeviceParameterLog } from "@/api/devices/model";
 
@@ -13,15 +14,15 @@ export const useDeviceParameterLogs = () => {
 		setError(null);
 		const result = await handleApiRequest({
 			apiCall: () => logParameterChange(deviceId, data),
-			successMessage: "Parameter change logged successfully",
+			successMessage: tApi("parameterLogs.logged"),
 			statusHandlers: {
-				404: () => "Device not found",
-				500: () => "Server error while logging parameter change",
+				404: () => tApi("devices.notFound"),
+				500: () => tApi("parameterLogs.logFailed"),
 			},
 		});
 		setLoading(false);
 		if (!result.success) {
-			setError(result.status || "Error logging parameter change");
+			setError(result.status || tApi("parameterLogs.logFailed"));
 		}
 		return result;
 	};
@@ -38,9 +39,9 @@ export const useDeviceParameterLogs = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchParameterLogs(deviceId, filters),
-			successMessage: "Logs fetched successfully",
+			successMessage: tApi("parameterLogs.fetched"),
 			statusHandlers: {
-				404: () => setError("Logs not found."),
+				404: () => setError(tApi("parameterLogs.notFound")),
 			},
 		});
 		if (result.success) {

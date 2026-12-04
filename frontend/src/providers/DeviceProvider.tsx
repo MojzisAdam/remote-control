@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef, useCallb
 import { Device } from "@/api/devices/model";
 import { fetchDevice } from "@/api/devices/actions";
 import { handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 
 interface CachedDevice {
 	device: Device;
@@ -46,7 +47,7 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 		try {
 			const result = await handleApiRequest({
 				apiCall: () => fetchDevice(deviceId),
-				successMessage: "Device fetched successfully",
+				successMessage: tApi("devices.fetched"),
 				statusHandlers: {
 					404: () => setNotFound(true),
 				},

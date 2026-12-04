@@ -9,6 +9,7 @@ import {
 } from "@/api/notifications/actions";
 import { Notification, PaginationInfo } from "@/api/notifications/model";
 import { ApiHandlerResult, handleApiRequest } from "@/lib/api/apiHandler";
+import { tApi } from "@/lib/i18n/apiMessages";
 
 export const useNotifications = () => {
 	const [loading, setLoading] = useState<boolean>(false);
@@ -22,9 +23,9 @@ export const useNotifications = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: fetchUserNotifications,
-			successMessage: "Notifications fetched successfully",
+			successMessage: tApi("notifications.fetched"),
 			statusHandlers: {
-				404: () => setError("Notifications not found."),
+				404: () => setError(tApi("notifications.notFound")),
 			},
 		});
 		if (result.success) {
@@ -39,9 +40,9 @@ export const useNotifications = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: fetchUnseenNotifications,
-			successMessage: "Unseen notifications fetched successfully",
+			successMessage: tApi("notifications.unseenFetched"),
 			statusHandlers: {
-				404: () => setError("No unseen notifications found."),
+				404: () => setError(tApi("notifications.noUnseen")),
 			},
 		});
 		if (result.success) {
@@ -56,9 +57,9 @@ export const useNotifications = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => fetchDeviceNotifications(deviceId),
-			successMessage: "Device notifications fetched successfully",
+			successMessage: tApi("notifications.deviceFetched"),
 			statusHandlers: {
-				404: () => setError("No notifications found for this device."),
+				404: () => setError(tApi("notifications.noDeviceNotifications")),
 			},
 		});
 		if (result.success) {
@@ -79,9 +80,9 @@ export const useNotifications = () => {
 
 		const result = await handleApiRequest({
 			apiCall: () => fetchDeviceNotifications(deviceId, nextPage),
-			successMessage: "More notifications fetched successfully",
+			successMessage: tApi("notifications.moreFetched"),
 			statusHandlers: {
-				404: () => setError("No notifications found for this device."),
+				404: () => setError(tApi("notifications.noDeviceNotifications")),
 			},
 		});
 
@@ -98,9 +99,9 @@ export const useNotifications = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => markNotificationAsSeen(notificationId),
-			successMessage: "Notification marked as seen",
+			successMessage: tApi("notifications.markedSeen"),
 			statusHandlers: {
-				404: () => setError("Notification not found."),
+				404: () => setError(tApi("notifications.notificationNotFound")),
 			},
 		});
 		if (result.success) {
@@ -115,9 +116,9 @@ export const useNotifications = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => markAllNotificationsAsSeen(limit),
-			successMessage: "All notifications marked as seen",
+			successMessage: tApi("notifications.allMarkedSeen"),
 			statusHandlers: {
-				404: () => setError("Failed to mark notifications as seen."),
+				404: () => setError(tApi("notifications.markAllFailed")),
 			},
 		});
 		if (result.success) {
@@ -133,9 +134,9 @@ export const useNotifications = () => {
 		setLoading(true);
 		const result = await handleApiRequest({
 			apiCall: () => markDeviceNotificationsAsSeen(deviceId),
-			successMessage: "All device notifications marked as seen",
+			successMessage: tApi("notifications.deviceAllMarkedSeen"),
 			statusHandlers: {
-				404: () => setError("Failed to mark device notifications as seen."),
+				404: () => setError(tApi("notifications.markDeviceAllFailed")),
 			},
 		});
 		if (result.success) {

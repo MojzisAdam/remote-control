@@ -119,7 +119,7 @@ class HistoryController extends Controller
         );
 
         // return response()->json(['message' => 'Preferences updated', 'data' => $preference]);
-        return response()->json(['message' => 'Preferences updated', 'data' => new UserGraphPreferenceResource($preference)]);
+        return response()->json(['message' => __('history.preferences_updated'), 'data' => new UserGraphPreferenceResource($preference)]);
     }
 
     /**
@@ -154,7 +154,7 @@ class HistoryController extends Controller
             'selected_metrics' => json_encode($validated['selectedMetrics']),
         ]);
 
-        return response()->json(['message' => 'Graph saved', 'data' => new UserCustomGraphResource($graph)]);
+        return response()->json(['message' => __('history.graph_saved'), 'data' => new UserCustomGraphResource($graph)]);
     }
 
     /**
@@ -190,7 +190,7 @@ class HistoryController extends Controller
         }
 
         $graph->delete();
-        return response()->json(['message' => 'Graph deleted']);
+        return response()->json(['message' => __('history.graph_deleted')]);
     }
 
     public function getMonthlyAverageTemperatures(Request $request, $deviceId)

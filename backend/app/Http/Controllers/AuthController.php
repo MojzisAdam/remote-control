@@ -51,7 +51,7 @@ class AuthController extends Controller
         if (!$user->force_password_change) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Password change is not required for this account.',
+                'message' => __('users.password_change_not_required'),
             ], 403);
         }
 
@@ -62,7 +62,7 @@ class AuthController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Password updated successfully.',
+            'message' => __('users.password_updated'),
         ]);
     }
 }
