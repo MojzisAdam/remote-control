@@ -4,7 +4,7 @@ import { Device } from "@/api/devices/model";
 import { AddDeviceModal } from "@/components/dashboard/AddDeviceModal";
 import { MoreInfoSheet } from "@/components/dashboard/MoreInfoSheet";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import DeviceStatusSummary from "@/components/dashboard/DeviceStatusSummary";
@@ -17,6 +17,7 @@ import usePageTitle from "@/hooks/usePageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSetting } from "@/lib/storage/settingsStorage";
 import { useDeviceContext } from "@/providers/DeviceProvider";
+import { useAutoRefresh } from "@/hooks/useAutoRefresh";
 
 const Dashboard: React.FC = () => {
 	const { t } = useTranslation("dashboard");
@@ -56,6 +57,9 @@ const Dashboard: React.FC = () => {
 		fetchData();
 	}, []);
 
+	// Keep device statuses current while the dashboard stays open or when the user comes back to it.
+	const { refresh: refreshDevices, isRefreshing } = useAutoRefresh(() => Promise.all([fetchUserDevices(), getStatusSummary()]), { enabled: !isLoading });
+
 	const deviceAdded = (deviceId: string) => {
 		fetchUserDevices();
 		toast({
@@ -87,10 +91,22 @@ const Dashboard: React.FC = () => {
 			<div className="dashboard flex flex-col gap-8">
 				<div className="flex justify-between align-top">
 					<h1 className="text-2xl font-bold flex flex-wrap items-center gap-2 max-sm:text-xl">{t("your-devices")}</h1>
-					<Button onClick={() => setIsModalOpen(true)}>
-						{" "}
-						<Plus /> {t("add-device-button")}
-					</Button>
+					<div className="flex gap-2">
+						<Button
+							variant="outline"
+							size="icon"
+							onClick={refreshDevices}
+							disabled={isLoading || isRefreshing}
+							title={t("refresh-button")}
+							aria-label={t("refresh-button")}
+						>
+							<RefreshCw className={isRefreshing ? "animate-spin" : undefined} />
+						</Button>
+						<Button onClick={() => setIsModalOpen(true)}>
+							{" "}
+							<Plus /> {t("add-device-button")}
+						</Button>
+					</div>
 				</div>
 
 				{isLoading ? (

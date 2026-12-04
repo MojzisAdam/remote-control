@@ -256,7 +256,7 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 
 	useEffect(() => {
 		const currentTime = Date.now();
-		const timeoutPeriod = 30000;
+		const timeoutPeriod = 20000;
 
 		setPendingUpdates((prev) =>
 			prev

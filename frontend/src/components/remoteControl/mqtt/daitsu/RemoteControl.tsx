@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useReducer } from "react";
 import { useMqtt } from "@/hooks/useMqtt";
+import { useMqttAutoReconnect } from "@/hooks/useMqttAutoReconnect";
 import DeviceStates from "./DeviceStates";
 import TemperatureDisplay from "./TemperatureDisplay";
 import HomeDashboard from "./HomeOverview";
@@ -70,7 +71,7 @@ interface RemoteControlMqttRpiProps {
 	onVersionUpdate?: (fwVersion: string, scriptVersion: string) => void;
 }
 
-const CONNECTION_TIMEOUT = 20000;
+const CONNECTION_TIMEOUT = 15000;
 
 const deviceDataReducer = (state: DeviceData, action: { type: string; payload?: DeviceData }) => {
 	switch (action.type) {
@@ -327,20 +328,29 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		setExtendedReloadingStart(Date.now());
 		try {
 			setDeviceConnectionStatus("connecting");
-			await disconnectClient();
-			await connectClient();
+			// Reset before reconnecting, so the stale-message check can't fire mid-retry and the new connection resubscribes.
 			isSubscribed.current = false;
 			isExtendedSubscribed.current = false;
 			hasPublishedInitialMessage.current = false;
 			setLastMessageTimestamp(null);
 			setLastExtendedMessageTimestamp(null);
 			setShowReloadButton(false);
+			await disconnectClient();
+			await connectClient();
 			startConnectionTimeout();
 		} catch (err) {
 			console.error("Failed to retry connection:", err);
 			setDeviceConnectionStatus("disconnected");
 		}
 	}, [connectClient, disconnectClient, startConnectionTimeout]);
+
+	const displayedConnectionStatus = useMqttAutoReconnect({
+		deviceConnectionStatus,
+		brokerConnectionStatus: connectionStatus,
+		lastMessageTimestamp,
+		staleAfterMs: CONNECTION_TIMEOUT,
+		reconnect: retryConnection,
+	});
 
 	const publishMqtt = useCallback(
 		async (register: number, value: number) => {
@@ -356,7 +366,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 				console.error("Failed to publish MQTT message:", error);
 			}
 		},
-		[device.id, publishMessage]
+		[device.id, publishMessage],
 	);
 
 	const publishMqttExtended = useCallback(
@@ -373,7 +383,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 				console.error("Failed to publish MQTT message:", error);
 			}
 		},
-		[device.id, publishMessage]
+		[device.id, publishMessage],
 	);
 
 	const toggleExtendedParameters = useCallback(() => {
@@ -480,7 +490,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 			reg_136: deviceData.reg_136,
 			reg_137: deviceData.reg_137,
 		}),
-		[deviceData]
+		[deviceData],
 	);
 
 	const stateData = useMemo(
@@ -497,7 +507,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 			reg_130: deviceData.reg_130,
 			script_version: deviceData.script_version,
 		}),
-		[deviceData]
+		[deviceData],
 	);
 
 	const parametersData = useMemo(() => {
@@ -529,7 +539,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 			{/* Device connection status */}
 			<div className="flex justify-between items-start">
 				<ConnectionStatusIndicator
-					deviceConnectionStatus={deviceConnectionStatus}
+					deviceConnectionStatus={displayedConnectionStatus}
 					lastMessageTimestamp={lastMessageTimestamp}
 					retryConnection={retryConnection}
 					connectionStatus={connectionStatus}

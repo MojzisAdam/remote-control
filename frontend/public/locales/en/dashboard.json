@@ -2,6 +2,7 @@
     "page-title": "Dashboard",
     "your-devices": "Your devices",
     "add-device-button": "Add Device",
+    "refresh-button": "Refresh devices",
     "no-device-added-title": "No device added",
     "empty-state-hint": "Get Started",
     "no-device-added-text": "Please click on the button below to add your first device.",

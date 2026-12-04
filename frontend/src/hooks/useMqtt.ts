@@ -203,7 +203,9 @@ export const useMqtt = (deviceId: string): UseMqttReturn => {
 			}
 
 			try {
-				client.end(false, {}, () => {
+				// A socket that is no longer connected (e.g. after the phone suspended the page) can't finish a graceful
+				// disconnect, so close it forcibly instead of waiting on it.
+				client.end(!client.connected, {}, () => {
 					setState((prev) => ({
 						...prev,
 						client: null,
