@@ -69,5 +69,11 @@
             "update": "Update"
         },
         "saving": "Saving..."
+    },
+    "updateAvailable": {
+        "title": "New version available",
+        "description": "Reload the page to start using it.",
+        "reload": "Reload",
+        "dismiss": "Dismiss"
     }
 }

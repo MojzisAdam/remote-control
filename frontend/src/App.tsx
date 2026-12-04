@@ -6,6 +6,7 @@ import { AuthContextProvider } from "@/providers/AuthContextProvider";
 import { ErrorAlertProvider } from "@/providers/CsrfFailureProvider";
 import { DeviceProvider } from "@/providers/DeviceProvider";
 import { Toaster } from "@/components/ui/toaster";
+import { UpdateAvailableNotice } from "@/components/common/UpdateAvailableNotice";
 import i18next from "@/locales/i18n";
 import AppRouter from "@/AppRouter";
 
@@ -24,6 +25,7 @@ const App: React.FC = () => {
 								</DeviceProvider>
 							</ErrorAlertProvider>
 						</AuthContextProvider>
+						<UpdateAvailableNotice />
 					</ThemeProvider>
 				</I18nextProvider>
 			</QueryClientProvider>

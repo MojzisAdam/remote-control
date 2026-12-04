@@ -69,5 +69,11 @@
             "update": "Aktualizovat"
         },
         "saving": "Ukládání..."
+    },
+    "updateAvailable": {
+        "title": "Je dostupná nová verze",
+        "description": "Pro její použití obnovte stránku.",
+        "reload": "Obnovit",
+        "dismiss": "Zavřít"
     }
 }

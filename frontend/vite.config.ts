@@ -10,10 +10,28 @@ export default defineConfig(({ mode }) => {
 	const MQTT_HOST = env.VITE_MQTT_HOST;
 	const MQTT_PORT = env.VITE_MQTT_PORT;
 
+	// Unique per build. Busts the cache of unhashed files (translations) and lets
+	// open tabs notice a new deploy by comparing it with the served version.json.
+	const APP_VERSION = Date.now().toString(36);
+
 	return {
 		base: "/",
+		define: {
+			__APP_VERSION__: JSON.stringify(APP_VERSION),
+		},
 		plugins: [
 			react(),
+			{
+				name: "emit-version-json",
+				apply: "build",
+				generateBundle() {
+					this.emitFile({
+						type: "asset",
+						fileName: "version.json",
+						source: JSON.stringify({ version: APP_VERSION }),
+					});
+				},
+			},
 			{
 				name: "inject-csp-meta",
 				transformIndexHtml(html) {

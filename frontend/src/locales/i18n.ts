@@ -18,6 +18,8 @@ i18next
 		lowerCaseLng: true,
 		backend: {
 			loadPath: "/locales/{{lng}}/{{ns}}.json",
+			// New URL per build, so a deploy never serves translations from the old cache
+			queryStringParams: { v: __APP_VERSION__ },
 		},
 		detection: {
 			order: ["cookie", "localStorage", "navigator"],
