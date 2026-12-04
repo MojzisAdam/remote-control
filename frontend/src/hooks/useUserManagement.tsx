@@ -7,11 +7,12 @@ import {
 	registerUser as registerUserApi,
 	updateUser as updateUserApi,
 	updateLastVisitedDevice,
-	getLastVisitedDevice,
-	toggleDisplayLastVisitedDevice,
-	getDisplayLastVisitedDevice,
+	getLastVisitedDevices,
+	updateLastVisitedSettings,
+	getLastVisitedSettings,
 	resetUserPassword,
 } from "@/api/manageUsers/actions";
+import { LastVisitedSettings } from "@/api/user/model";
 import { SortingState } from "@tanstack/react-table";
 import { InformationFormData } from "@/components/user-management/edit-user-modal";
 import { InformationRegisterFormData } from "@/components/user-management/create-user-modal";
@@ -81,18 +82,18 @@ export const useUserManagement = () => {
 		return result;
 	};
 
-	// Fetch last visited device
-	const fetchLastVisitedDevice = async (): Promise<ApiHandlerResult> => {
+	// Fetch the recently visited devices the user chose to show
+	const fetchLastVisitedDevices = async (): Promise<ApiHandlerResult> => {
 		setLoading(true);
 		const result = await handleApiRequest({
-			apiCall: getLastVisitedDevice,
+			apiCall: getLastVisitedDevices,
 			successMessage: null,
 		});
 		setLoading(false);
 		return result;
 	};
 
-	// Update last visited device
+	// Move the device to the front of the recently visited devices
 	const setLastVisited = async (deviceId: string): Promise<ApiHandlerResult> => {
 		setLoading(true);
 		const result = await handleApiRequest({
@@ -101,18 +102,22 @@ export const useUserManagement = () => {
 			statusHandlers: {
 				401: () => tApi("users.unauthorized"),
 			},
-			onSuccess: () => user && (user.lastVisitedDeviceId = deviceId),
+			// Updated in place rather than through setUser: this runs on device pages, and a new user object
+			// would re-run their effects. The dashboard reads the list when it mounts.
+			onSuccess: (data) => {
+				if (user && Array.isArray(data?.lastVisitedDeviceIds)) user.lastVisitedDeviceIds = data.lastVisitedDeviceIds;
+			},
 		});
 		setLoading(false);
 		return result;
 	};
 
-	// Toggle the display of last visited device
-	const toggleLastVisitedDisplay = async (enabled: boolean): Promise<ApiHandlerResult> => {
+	// Save whether recently visited devices are shown on the dashboard and how many
+	const saveLastVisitedSettings = async (settings: Partial<LastVisitedSettings>): Promise<ApiHandlerResult> => {
 		setLoading(true);
 		const result = await handleApiRequest({
-			apiCall: () => toggleDisplayLastVisitedDevice(enabled),
-			successMessage: enabled ? tApi("users.lastVisitedDisplayEnabled") : tApi("users.lastVisitedDisplayDisabled"),
+			apiCall: () => updateLastVisitedSettings(settings),
+			successMessage: tApi("users.lastVisitedSettingsUpdated"),
 			statusHandlers: {
 				401: () => tApi("users.unauthorized"),
 			},
@@ -121,11 +126,11 @@ export const useUserManagement = () => {
 		return result;
 	};
 
-	// Fetch whether last visited device is displayed
-	const fetchDisplayLastVisitedDevice = async (): Promise<ApiHandlerResult> => {
+	// Fetch the recently visited devices settings
+	const fetchLastVisitedSettings = async (): Promise<ApiHandlerResult> => {
 		setLoading(true);
 		const result = await handleApiRequest({
-			apiCall: getDisplayLastVisitedDevice,
+			apiCall: getLastVisitedSettings,
 			successMessage: null,
 		});
 		setLoading(false);
@@ -154,10 +159,10 @@ export const useUserManagement = () => {
 		fetchUsers,
 		updateUser,
 		registerUser,
-		fetchLastVisitedDevice,
+		fetchLastVisitedDevices,
 		setLastVisited,
-		toggleLastVisitedDisplay,
-		fetchDisplayLastVisitedDevice,
+		saveLastVisitedSettings,
+		fetchLastVisitedSettings,
 		resetPassword,
 	};
 };

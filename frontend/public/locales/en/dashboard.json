@@ -19,8 +19,12 @@
         "title": "Favourite Devices",
         "general-error-message": "Something went wrong. Please try again later.",
         "tooltip-order-stop": "Stop editing order of favorite devices.",
-        "tooltip-order-start": "Edit order of favorite devices.",
-        "last-used-title": "Last used device"
+        "tooltip-order-start": "Edit order of favorite devices."
+    },
+    "quick-access-title": "Recent and favourite devices",
+    "recent-devices": {
+        "title-one": "Last used device",
+        "title-many": "Recently used devices"
     },
     "search-sort-pagination": {
         "search": "Search devices...",

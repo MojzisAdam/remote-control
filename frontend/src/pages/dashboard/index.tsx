@@ -8,7 +8,8 @@ import { Plus, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/hooks/use-toast";
 import DeviceStatusSummary from "@/components/dashboard/DeviceStatusSummary";
-import FavouriteDevices, { FavouriteDevicesSkeleton } from "@/components/dashboard/FavouriteDevices";
+import FavouriteDevices from "@/components/dashboard/FavouriteDevices";
+import { QuickAccessSkeleton } from "@/components/dashboard/QuickAccessDeviceCard";
 import DeviceList, { DeviceListSkeleton } from "@/components/dashboard/DeviceList";
 import SearchSortPagination, { SearchSortPaginationSkeleton } from "@/components/dashboard/SearchSortPagination";
 import BottomPagination from "@/components/dashboard/BottomPagination";
@@ -49,8 +50,12 @@ const Dashboard: React.FC = () => {
 	const { user } = useAuth();
 	const showFavorites = getSetting("showFavoriteDevices");
 	const showLastVisited = !!user?.displayLastVisitedDevice;
+	const recentIds = user?.lastVisitedDeviceIds ?? [];
+	const recentCount = user?.lastVisitedDeviceCount ?? 1;
 	// Favourites arrive with the device list, so the skeleton uses the count remembered from the last visit.
 	const [cachedFavouriteCount] = useState(() => getCachedFavouriteCount() ?? 0);
+	const skeletonFavouriteCount = showFavorites ? cachedFavouriteCount : 0;
+	const skeletonRecentCount = showLastVisited ? Math.min(recentCount, recentIds.length) : 0;
 
 	useEffect(() => {
 		const fetchData = async () => {
@@ -116,16 +121,18 @@ const Dashboard: React.FC = () => {
 				</div>
 
 				{isLoading ? (
-					<FavouriteDevicesSkeleton
-						favouriteCount={showFavorites ? cachedFavouriteCount : 0}
-						withLastVisited={showLastVisited && !!user?.lastVisitedDeviceId}
+					<QuickAccessSkeleton
+						count={skeletonRecentCount + skeletonFavouriteCount}
+						withAction={skeletonFavouriteCount > 1}
 					/>
 				) : (
 					<FavouriteDevices
 						moreInfo={moreInfo}
 						devices={devices}
 						showFavourites={showFavorites}
-						showLastVisited={showLastVisited}
+						showRecent={showLastVisited}
+						recentIds={recentIds}
+						recentCount={recentCount}
 					/>
 				)}
 

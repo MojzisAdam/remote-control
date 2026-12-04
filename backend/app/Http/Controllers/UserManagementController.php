@@ -115,7 +115,7 @@ class UserManagementController extends Controller
         return response()->json(null, 204);
     }
 
-    // Method to update the last visited device
+    // Move the device to the front of the user's recently visited devices
     public function updateLastVisitedDevice(Request $request)
     {
         $request->validate([
@@ -124,60 +124,67 @@ class UserManagementController extends Controller
 
         $user = Auth::user();
 
-        $deviceId = $request->device_id;
-
-        $user->lastVisitedDeviceId = $deviceId;
+        $user->pushLastVisitedDevice($request->device_id);
         $user->save();
 
         return response()->json([
             'status' => 'success',
             'message' => __('users.last_visited_device_updated'),
+            'lastVisitedDeviceIds' => $user->lastVisitedDeviceIds,
         ]);
     }
 
-    // Method to get the last visited device details
+    // Details of the recently visited devices the user chose to show, most recent first
     public function getLastVisitedDevice()
     {
         $user = Auth::user();
 
-        if ($user->lastVisitedDeviceId) {
-            $device = Device::find($user->lastVisitedDeviceId);
+        $ids = array_slice($user->lastVisitedDeviceIds ?? [], 0, $user->lastVisitedDeviceCount ?? 1);
+
+        if (empty($ids)) {
             return response()->json([
-                'status' => 'success',
-                'lastVisitedDevice' => new DeviceResource($device),
-            ]);
+                'status' => 'error',
+                'message' => __('users.no_last_visited_device'),
+            ], 404);
         }
 
+        $devices = Device::whereIn('id', $ids)->get()->keyBy('id');
+        $ordered = collect($ids)->map(fn ($id) => $devices->get($id))->filter()->values();
+
         return response()->json([
-            'status' => 'error',
-            'message' => __('users.no_last_visited_device'),
-        ], 404);
+            'status' => 'success',
+            'lastVisitedDevices' => DeviceResource::collection($ordered),
+        ]);
     }
 
-    public function toggleDisplayLastVisitedDevice(Request $request)
+    // Save whether recently visited devices are shown on the dashboard and how many
+    public function updateLastVisitedSettings(Request $request)
     {
-        $request->validate([
-            'displayLastVisitedDevice' => 'required|boolean',
+        $validated = $request->validate([
+            'displayLastVisitedDevice' => 'sometimes|boolean',
+            'lastVisitedDeviceCount' => 'sometimes|integer|min:1|max:' . User::MAX_LAST_VISITED_DEVICES,
         ]);
 
         $user = Auth::user();
-
-        $user->displayLastVisitedDevice = $request->displayLastVisitedDevice;
+        $user->fill($validated);
         $user->save();
 
         return response()->json([
             'status' => 'success',
-            'message' => __('users.last_visited_device_display_updated'),
+            'message' => __('users.last_visited_settings_updated'),
+            'displayLastVisitedDevice' => (bool) $user->displayLastVisitedDevice,
+            'lastVisitedDeviceCount' => $user->lastVisitedDeviceCount,
         ]);
     }
 
-    public function getDisplayLastVisitedDevice()
+    public function getLastVisitedSettings()
     {
         $user = Auth::user();
 
         return response()->json([
             'status' => 'success',
-            'display_last_visited_device' => $user->display_last_visited_device,
+            'displayLastVisitedDevice' => (bool) $user->displayLastVisitedDevice,
+            'lastVisitedDeviceCount' => $user->lastVisitedDeviceCount ?? 1,
         ]);
     }
 

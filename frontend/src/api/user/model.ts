@@ -10,9 +10,20 @@ export type User = {
 	permissions: string[];
 	has2FA: boolean;
 	displayLastVisitedDevice: boolean;
-	lastVisitedDeviceId: string | null;
+	/** Recently visited device IDs, most recent first (up to MAX_LAST_VISITED_DEVICES). */
+	lastVisitedDeviceIds: string[];
+	/** How many of the recently visited devices the dashboard shows. */
+	lastVisitedDeviceCount: number;
 	preferred_language: string;
 	force_password_change: boolean;
+};
+
+/** Mirrors User::MAX_LAST_VISITED_DEVICES on the backend. */
+export const MAX_LAST_VISITED_DEVICES = 10;
+
+export type LastVisitedSettings = {
+	displayLastVisitedDevice: boolean;
+	lastVisitedDeviceCount: number;
 };
 
 export type CodeData = {

@@ -29,7 +29,8 @@ class UserResource extends JsonResource
             'permissions' => $this->getAllPermissions()->pluck('name'),
             'has2FA' => $this->two_factor_confirmed_at ? true : false,
             'displayLastVisitedDevice' => $this->displayLastVisitedDevice,
-            'lastVisitedDeviceId' => $this->lastVisitedDeviceId,
+            'lastVisitedDeviceIds' => $this->lastVisitedDeviceIds ?? [],
+            'lastVisitedDeviceCount' => $this->lastVisitedDeviceCount ?? 1,
             'preferred_language' => $this->preferred_language,
             'force_password_change' => $this->force_password_change
         ];

@@ -134,8 +134,7 @@
         "updated": "Uživatel byl úspěšně aktualizován.",
         "deleted": "Uživatel byl úspěšně smazán.",
         "lastVisitedUpdated": "Naposledy navštívené zařízení bylo aktualizováno.",
-        "lastVisitedDisplayEnabled": "Naposledy navštívené zařízení se bude zobrazovat.",
-        "lastVisitedDisplayDisabled": "Naposledy navštívené zařízení se již nebude zobrazovat.",
+        "lastVisitedSettingsUpdated": "Nastavení naposledy použitých zařízení bylo uloženo.",
         "unauthorized": "Nejste přihlášeni. Přihlaste se prosím znovu.",
         "passwordReset": "Heslo bylo úspěšně obnoveno. Uživatel bude při příštím přihlášení vyzván k jeho změně."
     },

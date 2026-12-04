@@ -18,13 +18,19 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasRoles;
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    /**
+     * How many recently visited devices are remembered, and the most a user can choose to show.
+     */
+    public const MAX_LAST_VISITED_DEVICES = 10;
+
     protected $fillable = [
         'first_name',
         'last_name',
         'email',
         'password',
         'displayLastVisitedDevice',
-        'lastVisitedDeviceId',
+        'lastVisitedDeviceIds',
+        'lastVisitedDeviceCount',
         'preferred_language',
         'force_password_change'
     ];
@@ -48,7 +54,24 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'lastVisitedDeviceIds' => 'array',
+            'lastVisitedDeviceCount' => 'integer',
         ];
+    }
+
+    /**
+     * Move the device to the front of the recently visited list. The full history is kept regardless of
+     * lastVisitedDeviceCount, so raising the count shows older entries right away.
+     */
+    public function pushLastVisitedDevice(string $deviceId): void
+    {
+        $ids = array_values(array_filter(
+            $this->lastVisitedDeviceIds ?? [],
+            fn ($id) => $id !== $deviceId
+        ));
+        array_unshift($ids, $deviceId);
+
+        $this->lastVisitedDeviceIds = array_slice($ids, 0, self::MAX_LAST_VISITED_DEVICES);
     }
 
     public function setNameAttribute($value)

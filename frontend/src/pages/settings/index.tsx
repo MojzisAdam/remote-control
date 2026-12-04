@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { AppSettings, getSettings, updateSettings, resetSettings } from "@/lib/storage/settingsStorage";
@@ -17,6 +18,10 @@ import { useAccentColor } from "@/hooks/useAccentColor";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import usePageTitle from "@/hooks/usePageTitle";
 import { isCzech, isEnglish } from "@/utils/langUtils";
+import { LastVisitedSettings, MAX_LAST_VISITED_DEVICES } from "@/api/user/model";
+
+// Matches the column defaults on the backend.
+const DEFAULT_LAST_VISITED: LastVisitedSettings = { displayLastVisitedDevice: true, lastVisitedDeviceCount: 1 };
 
 const Settings: React.FC = () => {
 	const [settings, setSettings] = useState<AppSettings>(getSettings());
@@ -27,11 +32,13 @@ const Settings: React.FC = () => {
 	const { setTheme, theme } = useTheme();
 	const { accentColor, setAccentColor } = useAccentColor();
 
-	// "Show last used device" is stored on the user account (not in localStorage like the rest).
+	// Recently used devices settings are stored on the user account (not in localStorage like the rest).
 	const { user, setUser } = useAuthContext();
-	const { toggleLastVisitedDisplay } = useUserManagement();
+	const { saveLastVisitedSettings } = useUserManagement();
 	const savedShowLastVisited = user?.displayLastVisitedDevice ?? true;
+	const savedLastVisitedCount = user?.lastVisitedDeviceCount ?? DEFAULT_LAST_VISITED.lastVisitedDeviceCount;
 	const [showLastVisited, setShowLastVisited] = useState(savedShowLastVisited);
+	const [lastVisitedCount, setLastVisitedCount] = useState(savedLastVisitedCount);
 	const [isSaving, setIsSaving] = useState(false);
 
 	usePageTitle("Settings");
@@ -42,7 +49,8 @@ const Settings: React.FC = () => {
 
 	useEffect(() => {
 		setShowLastVisited(savedShowLastVisited);
-	}, [savedShowLastVisited]);
+		setLastVisitedCount(savedLastVisitedCount);
+	}, [savedShowLastVisited, savedLastVisitedCount]);
 
 	const handleChange = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
 		setSettings((prev) => ({ ...prev, [key]: value }));
@@ -54,11 +62,17 @@ const Settings: React.FC = () => {
 		setHasChanges(true);
 	};
 
-	// Saves the account-level setting if it differs from the server. Returns false when the request failed.
-	const persistShowLastVisited = async (value: boolean): Promise<boolean> => {
-		if (!user || value === user.displayLastVisitedDevice) return true;
+	const handleLastVisitedCountChange = ([value]: number[]) => {
+		setLastVisitedCount(value);
+		setHasChanges(true);
+	};
 
-		const result = await toggleLastVisitedDisplay(value);
+	// Saves the account-level settings if they differ from the server. Returns false when the request failed.
+	const persistLastVisitedSettings = async (value: LastVisitedSettings): Promise<boolean> => {
+		if (!user) return true;
+		if (value.displayLastVisitedDevice === user.displayLastVisitedDevice && value.lastVisitedDeviceCount === user.lastVisitedDeviceCount) return true;
+
+		const result = await saveLastVisitedSettings(value);
 		if (!result.success) {
 			toast({
 				title: t("dashboard.saveError"),
@@ -67,14 +81,14 @@ const Settings: React.FC = () => {
 			});
 			return false;
 		}
-		setUser((prev) => (prev ? { ...prev, displayLastVisitedDevice: value } : prev));
+		setUser((prev) => (prev ? { ...prev, ...value } : prev));
 		return true;
 	};
 
 	const saveSettings = async () => {
 		setIsSaving(true);
 		updateSettings(settings);
-		const saved = await persistShowLastVisited(showLastVisited);
+		const saved = await persistLastVisitedSettings({ displayLastVisitedDevice: showLastVisited, lastVisitedDeviceCount: lastVisitedCount });
 		setIsSaving(false);
 		if (!saved) return;
 
@@ -88,9 +102,10 @@ const Settings: React.FC = () => {
 	const handleReset = async () => {
 		const defaultSettings = resetSettings();
 		setSettings(defaultSettings);
-		setShowLastVisited(true);
+		setShowLastVisited(DEFAULT_LAST_VISITED.displayLastVisitedDevice);
+		setLastVisitedCount(DEFAULT_LAST_VISITED.lastVisitedDeviceCount);
 		setResetDialogOpen(false);
-		const saved = await persistShowLastVisited(true);
+		const saved = await persistLastVisitedSettings(DEFAULT_LAST_VISITED);
 		if (!saved) {
 			setHasChanges(true);
 			return;
@@ -186,6 +201,34 @@ const Settings: React.FC = () => {
 								</div>
 								<p className="text-xs sm:text-sm text-muted-foreground">{t("dashboard.showLastVisitedHint")}</p>
 							</div>
+
+							{showLastVisited && (
+								<div className="space-y-3">
+									<div className="flex items-center justify-between">
+										<Label
+											htmlFor="last-visited-count"
+											className="text-sm"
+										>
+											{t("dashboard.lastVisitedCount")}
+										</Label>
+										<span className="text-sm font-semibold tabular-nums">{lastVisitedCount}</span>
+									</div>
+									<Slider
+										id="last-visited-count"
+										min={1}
+										max={MAX_LAST_VISITED_DEVICES}
+										step={1}
+										value={[lastVisitedCount]}
+										onValueChange={handleLastVisitedCountChange}
+										aria-label={t("dashboard.lastVisitedCount")}
+									/>
+									<div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+										<span>1</span>
+										<span>{MAX_LAST_VISITED_DEVICES}</span>
+									</div>
+									<p className="text-xs sm:text-sm text-muted-foreground">{t("dashboard.lastVisitedCountHint")}</p>
+								</div>
+							)}
 
 							<Separator />
 

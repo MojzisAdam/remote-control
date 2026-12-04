@@ -1,4 +1,4 @@
-import { User } from "@/api/user/model";
+import { LastVisitedSettings, User } from "@/api/user/model";
 import axios from "@/lib/api/axios";
 import { Device } from "../devices/model";
 import { SortingState } from "@tanstack/react-table";
@@ -39,27 +39,27 @@ export const deleteUser = async (id: number): Promise<void> => {
 	return response.data.data;
 };
 
-// Update the last visited device ID for the user
-export const updateLastVisitedDevice = async (deviceId: string): Promise<void> => {
-	await axios.put("/user/last-visited-device", { device_id: deviceId });
+// Move the device to the front of the user's recently visited devices
+export const updateLastVisitedDevice = async (deviceId: string): Promise<{ lastVisitedDeviceIds: string[] }> => {
+	const response = await axios.put("/user/last-visited-device", { device_id: deviceId });
+	return response.data;
 };
 
-// Get the last visited device ID
-export const getLastVisitedDevice = async (): Promise<Device> => {
+// Get the recently visited devices the user chose to show, most recent first
+export const getLastVisitedDevices = async (): Promise<{ lastVisitedDevices: Device[] }> => {
 	const response = await axios.get("/user/last-visited-device");
 	return response.data;
 };
 
-// Toggle the display of the last visited device
-export const toggleDisplayLastVisitedDevice = async (enabled: boolean): Promise<void> => {
-	await axios.put("/user/toggle-display-last-visited-device", {
-		displayLastVisitedDevice: enabled,
-	});
+// Save whether recently visited devices are shown on the dashboard and how many
+export const updateLastVisitedSettings = async (settings: Partial<LastVisitedSettings>): Promise<LastVisitedSettings> => {
+	const response = await axios.put("/user/last-visited-settings", settings);
+	return response.data;
 };
 
-// Get the setting for displaying the last visited device
-export const getDisplayLastVisitedDevice = async (): Promise<{ display_last_visited_device: boolean }> => {
-	const response = await axios.get("/user/display-last-visited-device");
+// Get the recently visited devices settings
+export const getLastVisitedSettings = async (): Promise<LastVisitedSettings> => {
+	const response = await axios.get("/user/last-visited-settings");
 	return response.data;
 };
 

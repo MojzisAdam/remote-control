@@ -134,8 +134,7 @@
         "updated": "User updated successfully.",
         "deleted": "User deleted successfully.",
         "lastVisitedUpdated": "Last visited device updated.",
-        "lastVisitedDisplayEnabled": "The last visited device will now be shown.",
-        "lastVisitedDisplayDisabled": "The last visited device will no longer be shown.",
+        "lastVisitedSettingsUpdated": "Recently used devices settings saved.",
         "unauthorized": "You are not logged in. Please log in again.",
         "passwordReset": "Password reset successfully. The user will be asked to change it at the next login."
     },

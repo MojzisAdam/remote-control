@@ -6,7 +6,7 @@ return [
     'password_reset' => 'The password was reset. The user will be asked to change it at the next login.',
     'last_visited_device_updated' => 'Last visited device updated.',
     'no_last_visited_device' => 'You have not visited any device yet.',
-    'last_visited_device_display_updated' => 'Last visited device display preference saved.',
+    'last_visited_settings_updated' => 'Recently used devices settings saved.',
     'invalid_verification_user' => 'This verification link is not valid. The account it belongs to no longer exists.',
     'invalid_verification_link' => 'This verification link is not valid. Request a new verification email and use the newest link.',
 ];

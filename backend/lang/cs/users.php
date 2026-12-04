@@ -6,7 +6,7 @@ return [
     'password_reset' => 'Heslo bylo obnoveno. Uživatel bude při příštím přihlášení vyzván k jeho změně.',
     'last_visited_device_updated' => 'Naposledy navštívené zařízení bylo aktualizováno.',
     'no_last_visited_device' => 'Zatím jste nenavštívili žádné zařízení.',
-    'last_visited_device_display_updated' => 'Nastavení zobrazení naposledy navštíveného zařízení bylo uloženo.',
+    'last_visited_settings_updated' => 'Nastavení naposledy použitých zařízení bylo uloženo.',
     'invalid_verification_user' => 'Tento ověřovací odkaz není platný. Účet, ke kterému patří, již neexistuje.',
     'invalid_verification_link' => 'Tento ověřovací odkaz není platný. Nechte si poslat nový ověřovací e-mail a použijte nejnovější odkaz.',
 ];

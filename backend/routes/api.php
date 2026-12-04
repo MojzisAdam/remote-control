@@ -28,8 +28,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     Route::put('/user/last-visited-device', [UserManagementController::class, 'updateLastVisitedDevice']);
     Route::get('/user/last-visited-device', [UserManagementController::class, 'getLastVisitedDevice']);
-    Route::put('/user/toggle-display-last-visited-device', [UserManagementController::class, 'toggleDisplayLastVisitedDevice']);
-    Route::get('/user/display-last-visited-device', [UserManagementController::class, 'getDisplayLastVisitedDevice']);
+    Route::put('/user/last-visited-settings', [UserManagementController::class, 'updateLastVisitedSettings']);
+    Route::get('/user/last-visited-settings', [UserManagementController::class, 'getLastVisitedSettings']);
 
     Route::get('/device-types', [DeviceTypeController::class, 'index']);
     Route::get('/device-types/{id}', [DeviceTypeController::class, 'show']);

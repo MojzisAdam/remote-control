@@ -30,8 +30,12 @@
         "previous": "Předchozí",
         "next": "Další"
     },
+    "quick-access-title": "Naposledy použitá a oblíbená zařízení",
+    "recent-devices": {
+        "title-one": "Naposledy použité zařízení",
+        "title-many": "Naposledy použitá zařízení"
+    },
     "favourite-devices": {
-        "last-used-title": "Naposledy použité zařízení",
         "tooltip-order-start": "Upravit pořadí oblíbených zařízení.",
         "tooltip-order-stop": "Ukončit úpravu pořadí oblíbených zařízení.",
         "title": "Oblíbená zařízení",
