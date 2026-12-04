@@ -106,6 +106,7 @@ const BaseHistoryGraph: React.FC<BaseGraphProps> = ({ data = [], selectedMetrics
 			datasets: Object.keys(dynamicChartConfig)
 				.filter((key) => (selectedMetrics ? selectedMetrics.includes(key) : true))
 				.map((key) => ({
+					key,
 					label: dynamicChartConfig[key as keyof typeof dynamicChartConfig].label,
 					data: data.map((item) => {
 						const value = item[key as keyof DeviceHistory];
@@ -143,8 +144,14 @@ const BaseHistoryGraph: React.FC<BaseGraphProps> = ({ data = [], selectedMetrics
 			legend: {
 				position: "bottom" as const,
 				onClick: (e: ChartEvent, legendItem: import("chart.js").LegendItem) => {
-					const key = legendItem.text;
-					const newHidden = hidden.includes(key) ? hidden.filter((line) => line !== key) : [...hidden, key];
+					// Hidden lines are stored by data key (e.g. "reg_100"), not by display label (e.g. "komp")
+					if (legendItem.datasetIndex == null) return;
+					const key = chartData.datasets[legendItem.datasetIndex]?.key;
+					if (!key) return;
+
+					// Drop stale entries (e.g. labels saved by older versions) that don't match any column
+					const validHidden = hidden.filter((line) => line in dynamicChartConfig);
+					const newHidden = validHidden.includes(key) ? validHidden.filter((line) => line !== key) : [...validHidden, key];
 
 					setHidden(newHidden);
 					savePreferences?.(newHidden);
