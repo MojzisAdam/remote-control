@@ -1,5 +1,31 @@
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  # Redirect all requests to the public folder
-  RewriteRule ^(.*)$ public/$1 [L]
+# The whole Laravel project sits in the web root, so only public/ may be served.
+# Every rule here fails closed: if something is missing, requests are denied
+# instead of exposing .env, vendor/, storage/ and the rest of the project.
+
+# No directory listings, no guessing of file names (e.g. /.env -> .env.production)
+Options -Indexes -MultiViews
+
+# If mod_rewrite is ever unavailable, deny everything rather than serving the
+# project folder as static files.
+<IfModule !mod_rewrite.c>
+    Require all denied
 </IfModule>
+
+# Second layer, independent of mod_rewrite: never serve dotfiles (.env,
+# .env.production, .htaccess, .phpunit.result.cache, ...) or project
+# metadata files, wherever they are.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "(?i)^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml(\.dist)?|.*\.(md|log|sql|sqlite3?|bak|old|orig|swp|sh|ya?ml|lock|dist))$">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# Forbid any path segment that starts with a dot (.git/, .github/, .vscode/, ...),
+# except /.well-known/ used for SSL certificate validation.
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
+# Send every request into public/. Its own .htaccess then routes to index.php.
+RewriteRule ^(.*)$ public/$1 [L]
