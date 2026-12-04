@@ -180,9 +180,12 @@ class FortifyServiceProvider extends ServiceProvider
                         ]))
                         ->name('password.email');
 
+                    // No 'guest' middleware here: the frontend lets logged-in users open reset links
+                    // (see EXCLUDED_FROM_REDIRECT in AppRouter.tsx). With 'guest', an authenticated
+                    // request got a 302 to the backend home page, which the SPA reported as a network error.
+                    // The reset token + email is the authorization, so the session state doesn't matter.
                     Route::post(RoutePath::for('password.update', '/reset-password'), [NewPasswordController::class, 'store'])
                         ->middleware(array_filter([
-                            'guest:' . config('fortify.guard'),
                             $passwordResetLimiter ? 'throttle:' . $passwordResetLimiter : null,
                         ]))
                         ->name('password.update');

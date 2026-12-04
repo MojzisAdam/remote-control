@@ -33,6 +33,7 @@ let csrfFetchAttempts = 0;
 const MAX_CSRF_ATTEMPTS = 3;
 let csrfFailureTimestamp = null;
 const CSRF_RETRY_COOLDOWN = 30000;
+const MAX_RATE_LIMIT_RETRY_DELAY = 5000;
 
 const delay = (ms) => new Promise((res) => setTimeout(res, ms));
 
@@ -208,11 +209,17 @@ axios.interceptors.response.use(
 			case 429: // Too Many Requests
 				console.warn("Rate limit exceeded");
 				if (retryCount < 2) {
-					config._retryCount = retryCount + 1;
-					const retryAfter = error.response.headers["retry-after"] || Math.pow(2, retryCount + 1) * 1000;
-					console.log(`Rate limited. Retrying in ${retryAfter}ms (attempt ${retryCount + 1}/3)`);
-					await delay(parseInt(retryAfter, 10));
-					return axios.request(config);
+					// Retry-After is in seconds; fall back to exponential backoff when it is missing or unparsable.
+					const retryAfterSeconds = parseInt(error.response.headers["retry-after"], 10);
+					const retryDelay = Number.isFinite(retryAfterSeconds) ? retryAfterSeconds * 1000 : Math.pow(2, retryCount + 1) * 1000;
+
+					// Long waits (e.g. per-minute/per-hour limits) are not retried silently; the caller shows the 429 message instead.
+					if (retryDelay <= MAX_RATE_LIMIT_RETRY_DELAY) {
+						config._retryCount = retryCount + 1;
+						console.log(`Rate limited. Retrying in ${retryDelay}ms (attempt ${retryCount + 1}/3)`);
+						await delay(retryDelay);
+						return axios.request(config);
+					}
 				}
 				break;
 

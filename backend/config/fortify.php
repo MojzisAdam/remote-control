@@ -119,6 +119,7 @@ return [
         'two-factor' => 'two-factor',
         'register' => 'register',
         'forgot-password' => 'forgot-password',
+        'password-reset' => 'password-reset',
         'verification' => 'verification',
         'password-confirm' => 'password-confirm',
         'two-factor-management' => 'two-factor-management',
