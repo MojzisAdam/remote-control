@@ -86,13 +86,24 @@ const FavouriteDevices: React.FC<FavouriteDevicesProps> = ({ moreInfo, devices, 
 	}
 
 	const recentTitle = recentDevices.length === 1 ? t("recent-devices.title-one") : t("recent-devices.title-many");
-	const title = recentDevices.length > 0 && visibleFavourites.length > 0 ? t("quick-access-title") : recentDevices.length > 0 ? recentTitle : t("favourite-devices.title");
+	const isMixed = recentDevices.length > 0 && visibleFavourites.length > 0;
+	const title = isMixed ? t("quick-access-title") : recentDevices.length > 0 ? recentTitle : t("favourite-devices.title");
 
 	return (
 		<div className="w-full">
 			{/* Header with Buttons */}
-			<div className="flex justify-between items-center mb-4 min-h-9">
-				<h2 className="text-lg font-semibold">{title}</h2>
+			<div className="flex justify-between items-center gap-4 mb-4 min-h-9">
+				<h2 className="text-lg font-semibold">
+					{isMixed ? (
+						<>
+							{/* The full combined title wraps badly on phones, so a short one is shown there */}
+							<span className="sm:hidden">{t("quick-access-title-short")}</span>
+							<span className="max-sm:hidden">{title}</span>
+						</>
+					) : (
+						title
+					)}
+				</h2>
 				{visibleFavourites.length > 1 && (
 					<TooltipProvider>
 						<Tooltip>

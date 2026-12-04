@@ -113,9 +113,15 @@ const Dashboard: React.FC = () => {
 						>
 							<RefreshCw className={isRefreshing ? "animate-spin" : undefined} />
 						</Button>
-						<Button onClick={() => setIsModalOpen(true)}>
-							{" "}
-							<Plus /> {t("add-device-button")}
+						{/* Icon-only on phones, where the label crowds the page title */}
+						<Button
+							onClick={() => setIsModalOpen(true)}
+							className="max-sm:size-9 max-sm:p-0"
+							aria-label={t("add-device-button")}
+							title={t("add-device-button")}
+						>
+							<Plus />
+							<span className="max-sm:hidden">{t("add-device-button")}</span>
 						</Button>
 					</div>
 				</div>

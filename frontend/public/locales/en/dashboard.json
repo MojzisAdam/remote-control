@@ -22,6 +22,7 @@
         "tooltip-order-start": "Edit order of favorite devices."
     },
     "quick-access-title": "Recent and favourite devices",
+    "quick-access-title-short": "Quick access",
     "recent-devices": {
         "title-one": "Last used device",
         "title-many": "Recently used devices"

@@ -5,7 +5,7 @@ import { Device } from "@/api/devices/model";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useTranslation } from "react-i18next";
-import { ListFilter } from "lucide-react";
+import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface SearchSortPaginationProps {
@@ -204,28 +204,35 @@ const SearchSortPagination: React.FC<SearchSortPaginationProps> = ({ devices, se
 				</Popover>
 			</div>
 
-			<div className="flex items-center gap-4">
-				<div className="text-sm text-muted-foreground">
+			<div className="flex items-center gap-4 max-lg:w-full max-lg:justify-between">
+				<div className="text-sm text-muted-foreground whitespace-nowrap">
 					<p>
 						{t("search-sort-pagination.showing")} <span>{from}</span> {t("search-sort-pagination.to")} <span>{to}</span> {t("search-sort-pagination.of")} <span>{totalDevices}</span>
 					</p>
 				</div>
+				{/* Arrow-only buttons on phones so the range text fits on one line */}
 				<div className="flex items-center gap-2">
 					<Button
 						variant="outline"
 						size="sm"
+						className="max-sm:px-2"
 						onClick={() => setCurrentPage(currentPage - 1)}
 						disabled={currentPage <= 1}
+						aria-label={t("search-sort-pagination.previous")}
 					>
-						{t("search-sort-pagination.previous")}
+						<ChevronLeft className="sm:hidden" />
+						<span className="max-sm:hidden">{t("search-sort-pagination.previous")}</span>
 					</Button>
 					<Button
 						variant="outline"
 						size="sm"
+						className="max-sm:px-2"
 						onClick={() => setCurrentPage(currentPage + 1)}
 						disabled={currentPage >= totalPages}
+						aria-label={t("search-sort-pagination.next")}
 					>
-						{t("search-sort-pagination.next")}
+						<span className="max-sm:hidden">{t("search-sort-pagination.next")}</span>
+						<ChevronRight className="sm:hidden" />
 					</Button>
 				</div>
 			</div>
@@ -242,11 +249,11 @@ export const SearchSortPaginationSkeleton: React.FC = () => (
 			<Skeleton className="h-9 w-[200px] hidden min-[1400px]:block" />
 			<Skeleton className="h-8 w-10 min-[1400px]:hidden" />
 		</div>
-		<div className="flex items-center gap-4">
+		<div className="flex items-center gap-4 max-lg:w-full max-lg:justify-between">
 			<Skeleton className="h-5 w-40" />
 			<div className="flex items-center gap-2">
-				<Skeleton className="h-8 w-20" />
-				<Skeleton className="h-8 w-16" />
+				<Skeleton className="h-8 w-20 max-sm:w-8" />
+				<Skeleton className="h-8 w-16 max-sm:w-8" />
 			</div>
 		</div>
 	</div>
