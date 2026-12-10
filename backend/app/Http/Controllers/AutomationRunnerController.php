@@ -7,6 +7,8 @@ use App\Models\Automation;
 use App\Models\AutomationLog;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class AutomationRunnerController extends Controller
@@ -31,6 +33,7 @@ class AutomationRunnerController extends Controller
                     $flowValid = empty($validationErrors);
 
                     if ($flowValid) {
+                        $runModes = $this->actionRunModes($automation);
                         $allPaths = $automation->getAllExecutionPaths();
                         foreach ($allPaths as $pathId => $pathData) {
                             $executionPaths[$pathId] = [
@@ -59,7 +62,7 @@ class AutomationRunnerController extends Controller
                                         'days_of_week' => $condition->days_of_week,
                                     ];
                                 })->toArray(),
-                                'actions' => $pathData['actions']->map(function ($action) {
+                                'actions' => $pathData['actions']->map(function ($action) use ($runModes, $automation) {
                                     return [
                                         'id' => $action->id,
                                         'type' => $action->type,
@@ -70,6 +73,11 @@ class AutomationRunnerController extends Controller
                                         'value' => $action->value,
                                         'notification_title' => $action->notification_title,
                                         'notification_message' => $action->notification_message,
+                                        // Notifications go to the automation's owner
+                                        'user_id' => $automation->user_id,
+                                        // "once": run when the conditions become met, then wait until they stop
+                                        // being met; "always": run on every trigger while they are met
+                                        'run_mode' => $runModes[$action->id] ?? Automation::RUN_MODE_ONCE,
                                     ];
                                 })->toArray(),
                                 'path_nodes' => $pathData['path'],
@@ -102,6 +110,36 @@ class AutomationRunnerController extends Controller
     }
 
     /**
+     * Run mode of each action, keyed by action id. It is kept in the action node's data in the
+     * automation's flow_metadata.
+     */
+    private function actionRunModes(Automation $automation): array
+    {
+        $runModes = [];
+        foreach ($automation->flow_metadata['nodes'] ?? [] as $node) {
+            $actionId = $node['data']['entityId'] ?? null;
+            if (!$actionId && preg_match('/^action-(\d+)$/', $node['id'] ?? '', $matches)) {
+                $actionId = (int) $matches[1];
+            }
+            $runMode = $node['data']['run_mode'] ?? null;
+            if ($actionId && in_array($runMode, Automation::RUN_MODES, true)) {
+                $runModes[$actionId] = $runMode;
+            }
+        }
+
+        return $runModes;
+    }
+
+    /**
+     * The runner sends times with a UTC offset; store them in the app's timezone like now() does.
+     * (Stored as sent, a time with an offset other than the app's was off by that difference.)
+     */
+    private function toAppTime(?string $time): Carbon
+    {
+        return $time ? Carbon::parse($time)->setTimezone(config('app.timezone')) : now();
+    }
+
+    /**
      * Log automation execution result from the runner
      */
     public function logExecution(Request $request): JsonResponse
@@ -116,7 +154,7 @@ class AutomationRunnerController extends Controller
         try {
             $log = AutomationLog::create([
                 'automation_id' => $validated['automation_id'],
-                'executed_at' => $validated['executed_at'] ?? now(),
+                'executed_at' => $this->toAppTime($validated['executed_at'] ?? null),
                 'status' => $validated['status'],
                 'details' => $validated['details'],
             ]);
@@ -157,7 +195,7 @@ class AutomationRunnerController extends Controller
             try {
                 AutomationLog::create([
                     'automation_id' => $execution['automation_id'],
-                    'executed_at' => $execution['executed_at'] ?? now(),
+                    'executed_at' => $this->toAppTime($execution['executed_at'] ?? null),
                     'status' => $execution['status'],
                     'details' => $execution['details'] ?? null,
                 ]);
@@ -177,6 +215,38 @@ class AutomationRunnerController extends Controller
             'failed' => count($errors),
             'errors' => $errors,
         ]);
+    }
+
+    /**
+     * Store the latest check of each automation (the trigger fired and the conditions were
+     * evaluated). Checks are not logged; the web shows the last one so the user can see that the
+     * automation is working. Kept in the cache, latest result per automation.
+     */
+    public function reportChecks(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'checks' => 'required|array|max:500',
+            'checks.*.automation_id' => 'required|integer',
+            'checks.*.result' => 'required|in:' . implode(',', Automation::CHECK_RESULTS),
+            'checks.*.checked_at' => 'required|date',
+        ]);
+
+        $existingIds = Automation::whereIn('id', collect($validated['checks'])->pluck('automation_id'))->pluck('id')->flip();
+
+        $stored = 0;
+        foreach ($validated['checks'] as $check) {
+            if (!$existingIds->has($check['automation_id'])) {
+                continue;
+            }
+
+            Cache::forever(Automation::lastCheckCacheKey($check['automation_id']), [
+                'result' => $check['result'],
+                'checked_at' => Carbon::parse($check['checked_at'])->toISOString(),
+            ]);
+            $stored++;
+        }
+
+        return response()->json(['stored' => $stored]);
     }
 
     /**

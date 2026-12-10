@@ -152,6 +152,13 @@
         "whatToCheck": "Co kontrolovat",
         "notificationMessage": "Text upozornění",
         "logMessageLabel": "Zpráva do protokolu",
+        "runMode": {
+            "label": "Kdy akci provést",
+            "once": "Jednou, dokud podmínky platí",
+            "always": "Při každém spuštění",
+            "onceDescription": "Akce proběhne, jakmile se podmínky splní. Znovu proběhne až poté, co podmínky přestanou platit a pak se opět splní. Bez podmínek proběhne při každém spuštění.",
+            "alwaysDescription": "Akce proběhne při každém spuštění spouštěče, kdy jsou podmínky splněny."
+        },
         "time": "Čas",
         "interval": "Interval (minuty)",
         "daysOfWeek": "Dny v týdnu",
@@ -356,7 +363,7 @@
 
     "logs": {
         "title": "Protokoly",
-        "description": "Zobrazte podrobné protokoly provedení této automatizace včetně stavu, časových značek a detailů chyb.",
+        "description": "Každé spuštění, při kterém automatizace provedla akce. Kontroly, kdy podmínky nebyly splněny, se nezaznamenávají – poslední kontrolu vidíte výše.",
         "executionHistory": "Historie provedení",
         "noLogs": "Nenalezeny žádné protokoly provedení",
         "noLogsDescription": "Tato automatizace ještě nebyla provedena.",
@@ -395,7 +402,47 @@
         "results": "výsledků",
         "previous": "Předchozí",
         "next": "Další",
-        "page": "Strana"
+        "page": "Strana",
+        "whatHappened": "Co se stalo",
+        "lastCheck": {
+            "title": "Poslední kontrola",
+            "none": "Automatizace zatím nebyla spuštěna. Kontrola proběhne, až se spustí spouštěč.",
+            "disabled": "Automatizace je vypnutá, a proto se nekontroluje.",
+            "result": {
+                "ran": "akce provedeny",
+                "not_met": "podmínky nesplněny",
+                "already_done": "akce už proběhla"
+            },
+            "explanation": {
+                "ran": "Spouštěč se spustil, podmínky byly splněny a akce proběhly (viz historie níže).",
+                "not_met": "Spouštěč se spustil, ale podmínky nebyly splněny, takže se nic neprovedlo.",
+                "already_done": "Podmínky stále platí, ale akce nastavené na „Jednou“ už proběhly. Znovu proběhnou, až podmínky přestanou platit a znovu se splní."
+            }
+        },
+        "entry": {
+            "notifySent": "Oznámení odesláno: „{{message}}“",
+            "notifyFailed": "Oznámení „{{message}}“ se nepodařilo odeslat",
+            "deviceSet": "{{field}} nastaveno na {{value}} ({{device}})",
+            "deviceSetFailed": "{{field}} se nepodařilo nastavit na {{value}} ({{device}})",
+            "mqttSent": "Zpráva MQTT odeslána do {{topic}}",
+            "mqttFailed": "Zprávu MQTT do {{topic}} se nepodařilo odeslat",
+            "logMessage": "Záznam: {{message}}",
+            "actionDone": "Akce „{{action}}“ provedena",
+            "actionFailed": "Akce „{{action}}“ selhala",
+            "runFailed": "Automatizaci se nepodařilo provést",
+            "conditionsNotMet": "Podmínky nebyly splněny"
+        },
+        "errors": {
+            "no_recipient": "automatizace nemá komu oznámení poslat",
+            "api_error": "server oznámení nepřijal",
+            "invalid_config": "akce není úplně nastavená",
+            "capability_missing": "zařízení tento parametr nemá",
+            "capability_not_actionable": "tento parametr nelze nastavovat",
+            "invalid_value": "hodnota je mimo povolený rozsah",
+            "mqtt_publish_failed": "příkaz se nepodařilo odeslat do zařízení",
+            "unknown_action": "neznámý typ akce",
+            "unexpected": "neočekávaná chyba"
+        }
     },
 
     "notFound": {

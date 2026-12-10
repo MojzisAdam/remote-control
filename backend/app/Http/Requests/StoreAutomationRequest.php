@@ -36,6 +36,9 @@ class StoreAutomationRequest extends FormRequest
             'flow_metadata.nodes.*.position.x' => 'required|numeric',
             'flow_metadata.nodes.*.position.y' => 'required|numeric',
             'flow_metadata.nodes.*.type' => 'required|string',
+            // Per-node settings with no column of their own (only an action's run mode so far)
+            'flow_metadata.nodes.*.data' => 'nullable|array',
+            'flow_metadata.nodes.*.data.run_mode' => 'nullable|in:once,always',
             'flow_metadata.edges' => 'array',
             'flow_metadata.edges.*.id' => 'required|string',
             'flow_metadata.edges.*.source' => 'required|string',

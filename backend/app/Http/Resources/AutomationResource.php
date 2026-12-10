@@ -21,6 +21,8 @@ class AutomationResource extends JsonResource
             'enabled' => $this->enabled,
             'is_draft' => $this->is_draft,
             'flow_metadata' => $this->flow_metadata,
+            // When the runner last checked the automation and what came of it (checks are not logged)
+            'last_check' => $this->lastCheck(),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
 

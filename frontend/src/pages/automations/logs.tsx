@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Calendar, CheckCircle, XCircle, AlertTriangle, Clock, Search, RefreshCw, Edit } from "lucide-react";
+import { ArrowLeft, Calendar, CheckCircle, XCircle, AlertTriangle, Clock, Search, RefreshCw, Edit, Activity } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,13 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 import { useDebounce } from "@/hooks/useDebounce";
 import withAuthorization from "@/middleware/withAuthorization";
 import { useAutomations } from "@/hooks/useAutomations";
 import { AutomationLog, AutomationLogsResponse } from "@/api/automation/model";
+import AutomationLogDescription from "@/components/automation/AutomationLogDescription";
+import { useDevices } from "@/hooks/useDevices";
 import routes from "@/constants/routes";
 import { format } from "date-fns";
 import usePageTitle from "@/hooks/usePageTitle";
@@ -34,6 +35,12 @@ const AutomationLogs: React.FC = () => {
 	const automationId = automationIdParam ? parseInt(automationIdParam, 10) : undefined;
 
 	const { currentAutomation, fetchAutomation, fetchAutomationLogs, fetchAutomationLogsStats, loading } = useAutomations();
+	// Device names for the log descriptions
+	const { devices, fetchUserDevices } = useDevices();
+
+	useEffect(() => {
+		fetchUserDevices();
+	}, []);
 
 	const [logs, setLogs] = useState<AutomationLog[]>([]);
 	const [logsLoading, setLogsLoading] = useState(false);
@@ -197,6 +204,8 @@ const AutomationLogs: React.FC = () => {
 	const handleRefresh = () => {
 		loadLogs();
 		loadLogsStats();
+		// Also updates the last check
+		if (automationId) fetchAutomation(automationId);
 	};
 
 	const handlePageSizeChange = (newSize: string) => {
@@ -280,8 +289,9 @@ const AutomationLogs: React.FC = () => {
 		}
 	};
 
-	// Calculate success rate based on total stats (all logs, not filtered)
-	const successRate = totalStats.total > 0 ? Math.round((totalStats.successful / totalStats.total) * 100) : 0;
+	// Share of runs where every action worked (older "skipped" entries are not runs)
+	const runCount = totalStats.successful + totalStats.failed + totalStats.partial;
+	const successRate = runCount > 0 ? Math.round((totalStats.successful / runCount) * 100) : 0;
 
 	// Show loading skeleton while fetching automation
 	if (automationLoading || (loading && !currentAutomation)) {
@@ -372,8 +382,30 @@ const AutomationLogs: React.FC = () => {
 				</div>
 			</div>
 
+			{/* Last check: checks are not logged, this shows the automation is working */}
+			<Card>
+				<CardContent className="p-4">
+					<div className="flex items-start gap-3">
+						<Activity className="w-6 h-6 text-blue-500 shrink-0 mt-0.5" />
+						<div className="min-w-0">
+							<p className="text-sm text-muted-foreground">{t("logs.lastCheck.title")}</p>
+							{currentAutomation.last_check ? (
+								<>
+									<p className="font-semibold">
+										{formatDate(currentAutomation.last_check.checked_at)} · {t(`logs.lastCheck.result.${currentAutomation.last_check.result}`)}
+									</p>
+									<p className="text-sm text-muted-foreground">{t(`logs.lastCheck.explanation.${currentAutomation.last_check.result}`)}</p>
+								</>
+							) : (
+								<p className="text-sm text-muted-foreground">{currentAutomation.enabled ? t("logs.lastCheck.none") : t("logs.lastCheck.disabled")}</p>
+							)}
+						</div>
+					</div>
+				</CardContent>
+			</Card>
+
 			{/* Statistics */}
-			<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+			<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
 				<Card>
 					<CardContent className="p-4">
 						<div className="flex items-center justify-between">
@@ -410,20 +442,6 @@ const AutomationLogs: React.FC = () => {
 								</p>
 							</div>
 							<XCircle className="w-6 h-6 text-red-500" />
-						</div>
-					</CardContent>
-				</Card>
-				<Card>
-					<CardContent className="p-4">
-						<div className="flex items-center justify-between">
-							<div>
-								<p className="text-sm text-muted-foreground">{t("logs.skipped")}</p>
-								<p className="text-2xl font-bold text-gray-600">
-									{filteredStats.skipped}
-									{filteredStats.total !== totalStats.total && <span className="text-sm text-muted-foreground ml-1">/ {totalStats.skipped}</span>}
-								</p>
-							</div>
-							<Clock className="w-6 h-6 text-gray-500" />
 						</div>
 					</CardContent>
 				</Card>
@@ -510,25 +528,11 @@ const AutomationLogs: React.FC = () => {
 								{t("logs.filterFailed")}
 							</Button>
 							<Button
-								variant={statusFilter === "skipped" ? "default" : "outline"}
-								size="sm"
-								onClick={() => setStatusFilter("skipped")}
-							>
-								{t("logs.filterSkipped")}
-							</Button>
-							<Button
 								variant={statusFilter === "partial" ? "default" : "outline"}
 								size="sm"
 								onClick={() => setStatusFilter("partial")}
 							>
 								{t("logs.filterPartial")}
-							</Button>
-							<Button
-								variant={statusFilter === "warning" ? "default" : "outline"}
-								size="sm"
-								onClick={() => setStatusFilter("warning")}
-							>
-								{t("logs.filterWarning")}
 							</Button>
 						</div>
 
@@ -558,9 +562,8 @@ const AutomationLogs: React.FC = () => {
 							<TableHeader>
 								<TableRow>
 									<TableHead className="w-[120px]">{t("logs.status")}</TableHead>
-									<TableHead>{t("logs.executedAt")}</TableHead>
-									<TableHead>{t("logs.duration")}</TableHead>
-									<TableHead>{t("logs.details")}</TableHead>
+									<TableHead className="w-[200px]">{t("logs.executedAt")}</TableHead>
+									<TableHead>{t("logs.whatHappened")}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
@@ -569,7 +572,7 @@ const AutomationLogs: React.FC = () => {
 										.fill(0)
 										.map((_, i) => (
 											<TableRow key={i}>
-												<TableCell colSpan={4}>
+												<TableCell colSpan={3}>
 													<Skeleton className="h-6 w-full my-1" />
 												</TableCell>
 											</TableRow>
@@ -578,23 +581,19 @@ const AutomationLogs: React.FC = () => {
 									logs.map((log) => (
 										<TableRow key={log.id}>
 											<TableCell>{getStatusBadge(log.status)}</TableCell>
-											<TableCell>{formatDate(log.executed_at)}</TableCell>
-											<TableCell>{log.execution_time || <span className="text-muted-foreground">-</span>}</TableCell>
+											<TableCell className="whitespace-nowrap">{formatDate(log.executed_at)}</TableCell>
 											<TableCell>
-												{log.details ? (
-													<ScrollArea className="max-h-20 w-full">
-														<div className="text-sm text-muted-foreground font-mono whitespace-pre-wrap">{log.details}</div>
-													</ScrollArea>
-												) : (
-													<span className="text-muted-foreground">-</span>
-												)}
+												<AutomationLogDescription
+													log={log}
+													devices={devices}
+												/>
 											</TableCell>
 										</TableRow>
 									))
 								) : (
 									<TableRow>
 										<TableCell
-											colSpan={4}
+											colSpan={3}
 											className="text-center py-8"
 										>
 											<div className="flex flex-col items-center gap-2">

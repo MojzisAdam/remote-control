@@ -4,6 +4,18 @@ export type ActionType = "mqtt_publish" | "notify" | "log" | "device_control";
 export type OperatorType = "<" | "<=" | "=" | ">=" | ">" | "!=";
 export type DayOfWeek = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type AutomationStatus = "success" | "failed" | "skipped" | "partial" | "warning";
+/**
+ * How often an action may run while its conditions stay met. "once": when the conditions become
+ * met, then again only after they stopped being met. "always": on every trigger.
+ */
+export type ActionRunMode = "once" | "always";
+/** Result of the runner's last check: actions ran, conditions not met, or "once" actions already ran */
+export type AutomationCheckResult = "ran" | "not_met" | "already_done";
+
+export interface AutomationLastCheck {
+	result: AutomationCheckResult;
+	checked_at: string;
+}
 
 // Flow metadata for storing node positions and connections
 export interface FlowMetadata {
@@ -11,6 +23,8 @@ export interface FlowMetadata {
 		id: string;
 		position: { x: number; y: number };
 		type: string;
+		// Node settings with no column of their own (an action's run mode)
+		data?: { run_mode?: ActionRunMode; entityId?: number };
 	}>;
 	edges: Array<{
 		id: string;
@@ -114,6 +128,8 @@ export interface Automation {
 	actions?: AutomationAction[];
 	recent_logs?: AutomationLog[];
 	stats?: AutomationStats;
+	/** The runner's last check; checks are not logged, this shows the automation is working */
+	last_check?: AutomationLastCheck | null;
 }
 
 export interface CreateAutomationRequest {

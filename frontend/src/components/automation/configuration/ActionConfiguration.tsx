@@ -7,6 +7,7 @@ import { HardDrive } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Device } from "@/api/devices/model";
+import { ActionRunMode } from "@/api/automation/model";
 import { getActionTypes } from "@/constants/automation";
 
 interface ActionConfigurationProps {
@@ -34,6 +35,7 @@ const ActionConfiguration: React.FC<ActionConfigurationProps> = ({ actionType, c
 	const fieldOptions = selectedDeviceId ? getCapabilitiesForRole(selectedDeviceId) : [];
 
 	const selectedField = fieldOptions.find((f) => f.value === config.field);
+	const runMode: ActionRunMode = config.run_mode === "always" ? "always" : "once";
 
 	const renderValueInput = () => {
 		if (!selectedField) return null;
@@ -259,6 +261,26 @@ const ActionConfiguration: React.FC<ActionConfigurationProps> = ({ actionType, c
 						placeholder={t("builder.enterLogMessage")}
 						rows={3}
 					/>
+				</div>
+			)}
+
+			{/* How often the action runs while the conditions stay met */}
+			{actionType && (
+				<div>
+					<Label htmlFor="run-mode">{t("builder.runMode.label")}</Label>
+					<Select
+						value={runMode}
+						onValueChange={(value) => onConfigChange("run_mode", value)}
+					>
+						<SelectTrigger id="run-mode">
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value="once">{t("builder.runMode.once")}</SelectItem>
+							<SelectItem value="always">{t("builder.runMode.always")}</SelectItem>
+						</SelectContent>
+					</Select>
+					<p className="text-xs text-muted-foreground mt-1">{t(runMode === "always" ? "builder.runMode.alwaysDescription" : "builder.runMode.onceDescription")}</p>
 				</div>
 			)}
 		</div>

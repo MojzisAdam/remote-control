@@ -133,6 +133,7 @@ Route::middleware(['api_key:automation_runner', 'throttle:automation-runner'])->
     Route::get('/automation-runner/active-automations', [AutomationRunnerController::class, 'getActiveAutomations']);
     Route::post('/automation-runner/log-execution', [AutomationRunnerController::class, 'logExecution']);
     Route::post('/automation-runner/log-batch-execution', [AutomationRunnerController::class, 'logBatchExecution']);
+    Route::post('/automation-runner/check-status', [AutomationRunnerController::class, 'reportChecks']);
     Route::post('/automation-runner/devices/data', [AutomationRunnerController::class, 'getDevicesData']);
     Route::get('/automation-runner/health', [AutomationRunnerController::class, 'health']);
     Route::post('/automation-runner/notify', [NotificationController::class, 'notifyAutomation']);

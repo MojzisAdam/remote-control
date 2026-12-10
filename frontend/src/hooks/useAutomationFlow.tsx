@@ -266,6 +266,7 @@ export const useAutomationFlow = (initialAutomation?: Automation) => {
 					config: {
 						...actionConfig,
 						type: actionType,
+						run_mode: savedNode?.data?.run_mode === "always" ? "always" : "once",
 					},
 				},
 			});
@@ -709,6 +710,10 @@ export const useAutomationFlow = (initialAutomation?: Automation) => {
 					id: node.id,
 					position: node.position,
 					type: node.type || "default",
+					// The action's run mode has no column, so it is kept with the node
+					...(node.data.type === "action" && {
+						data: { run_mode: node.data.config?.run_mode === "always" ? ("always" as const) : ("once" as const) },
+					}),
 				})),
 				edges: edges.map((edge) => ({
 					id: edge.id,
@@ -798,7 +803,8 @@ export const useAutomationFlow = (initialAutomation?: Automation) => {
 						// Convert value to string as backend expects string type
 						action.value = String(config.value);
 					} else if (node.data.action_type === "notify") {
-						action.notification_title = config.title || "Automation Notification";
+						// The editor has no title field: the notification is titled with the automation's name
+						action.notification_title = name;
 						action.notification_message = config.message;
 					} else if (node.data.action_type === "log") {
 						// Log actions store message in the value field since there's no dedicated field

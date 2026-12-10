@@ -152,6 +152,13 @@
         "whatToCheck": "What to check",
         "notificationMessage": "Notification Message",
         "logMessageLabel": "Log Message",
+        "runMode": {
+            "label": "When to run the action",
+            "once": "Once while the conditions are met",
+            "always": "Every time it is triggered",
+            "onceDescription": "The action runs when the conditions become met. It runs again only after the conditions stop being met and then become met again. Without conditions it runs on every trigger.",
+            "alwaysDescription": "The action runs every time the trigger fires while the conditions are met."
+        },
         "time": "Time",
         "interval": "Interval (minutes)",
         "daysOfWeek": "Days of Week",
@@ -356,7 +363,7 @@
 
     "logs": {
         "title": "Execution Logs",
-        "description": "View detailed execution logs for this automation including status, timestamps, and error details.",
+        "description": "Every run in which the automation performed its actions. Checks where the conditions were not met are not logged; the last check is shown above.",
         "executionHistory": "Execution History",
         "noLogs": "No execution logs found",
         "noLogsDescription": "This automation hasn't been executed yet.",
@@ -395,7 +402,47 @@
         "results": "results",
         "previous": "Previous",
         "next": "Next",
-        "page": "Page"
+        "page": "Page",
+        "whatHappened": "What happened",
+        "lastCheck": {
+            "title": "Last check",
+            "none": "The automation has not run yet. It is checked when its trigger fires.",
+            "disabled": "The automation is turned off, so it is not checked.",
+            "result": {
+                "ran": "actions performed",
+                "not_met": "conditions not met",
+                "already_done": "action already done"
+            },
+            "explanation": {
+                "ran": "The trigger fired, the conditions were met and the actions ran (see the history below).",
+                "not_met": "The trigger fired, but the conditions were not met, so nothing was done.",
+                "already_done": "The conditions are still met, but the actions set to \"Once\" have already run. They run again after the conditions stop being met and become met again."
+            }
+        },
+        "entry": {
+            "notifySent": "Notification sent: \"{{message}}\"",
+            "notifyFailed": "Notification \"{{message}}\" could not be sent",
+            "deviceSet": "{{field}} set to {{value}} ({{device}})",
+            "deviceSetFailed": "Could not set {{field}} to {{value}} ({{device}})",
+            "mqttSent": "MQTT message sent to {{topic}}",
+            "mqttFailed": "MQTT message to {{topic}} could not be sent",
+            "logMessage": "Log: {{message}}",
+            "actionDone": "Action \"{{action}}\" done",
+            "actionFailed": "Action \"{{action}}\" failed",
+            "runFailed": "The automation could not be run",
+            "conditionsNotMet": "Conditions were not met"
+        },
+        "errors": {
+            "no_recipient": "the automation has no one to send the notification to",
+            "api_error": "the server did not accept the notification",
+            "invalid_config": "the action is not fully set up",
+            "capability_missing": "the device does not have this setting",
+            "capability_not_actionable": "this setting cannot be changed",
+            "invalid_value": "the value is out of the allowed range",
+            "mqtt_publish_failed": "the command could not be sent to the device",
+            "unknown_action": "unknown action type",
+            "unexpected": "unexpected error"
+        }
     },
 
     "notFound": {

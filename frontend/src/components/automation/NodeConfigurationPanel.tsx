@@ -145,7 +145,8 @@ const NodeConfigurationPanel: React.FC<NodeConfigurationPanelProps> = ({ node, i
 
 	const handleActionTypeChange = (actionType: string) => {
 		setLocalNodeData((prev) => ({ ...prev, action_type: actionType }));
-		setConfig({});
+		// The run mode applies to every action type, so keep it
+		setConfig((prev: any) => (prev?.run_mode ? { run_mode: prev.run_mode } : {}));
 	};
 
 	const validateConfiguration = (): boolean => {

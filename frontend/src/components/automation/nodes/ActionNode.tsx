@@ -3,7 +3,7 @@ import { Handle, Position, NodeProps } from "@xyflow/react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Settings, Trash2, Smartphone, Bell, FileText, Wrench } from "lucide-react";
+import { Settings, Trash2, Smartphone, Bell, FileText, Wrench, Repeat } from "lucide-react";
 import { FlowData } from "@/api/automation/model";
 import { getActionIconComponent, getActionTypeLabel } from "@/constants/automation";
 import { useDeviceCapabilityHelper } from "@/hooks/useDeviceCapabilityHelper";
@@ -183,7 +183,15 @@ const ActionNode: React.FC<ActionNodeProps> = ({ data, selected, id, onDelete, o
 				</div>
 			</CardHeader>
 
-			<CardContent className="pt-0 pb-3">{getConfigSummary()}</CardContent>
+			<CardContent className="pt-0 pb-3">
+				{getConfigSummary()}
+				{actionData.config && (
+					<div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+						<Repeat className="w-3 h-3" />
+						{t(actionData.config.run_mode === "always" ? "builder.runMode.always" : "builder.runMode.once")}
+					</div>
+				)}
+			</CardContent>
 
 			<Handle
 				type="target"

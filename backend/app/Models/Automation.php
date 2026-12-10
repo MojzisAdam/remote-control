@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class Automation extends Model
 {
@@ -25,6 +26,32 @@ class Automation extends Model
         'is_draft' => 'boolean',
         'flow_metadata' => 'array',
     ];
+
+    // How often an action may run while its conditions stay met (kept in the action node's data
+    // in flow_metadata). "once" runs when the conditions become met and re-arms when they stop
+    // being met; "always" runs on every trigger.
+    const RUN_MODE_ONCE = 'once';
+    const RUN_MODE_ALWAYS = 'always';
+    const RUN_MODES = [self::RUN_MODE_ONCE, self::RUN_MODE_ALWAYS];
+
+    // Results of the runner's last check of an automation
+    const CHECK_RAN = 'ran';
+    const CHECK_NOT_MET = 'not_met';
+    const CHECK_ALREADY_DONE = 'already_done';
+    const CHECK_RESULTS = [self::CHECK_RAN, self::CHECK_NOT_MET, self::CHECK_ALREADY_DONE];
+
+    public static function lastCheckCacheKey(int $automationId): string
+    {
+        return "automation_last_check:{$automationId}";
+    }
+
+    /**
+     * The runner's last check of this automation: ['result' => ..., 'checked_at' => ISO time], or null
+     */
+    public function lastCheck(): ?array
+    {
+        return Cache::get(self::lastCheckCacheKey($this->id));
+    }
 
     /**
      * Get the user that owns the automation
