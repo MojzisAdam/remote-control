@@ -1,4 +1,4 @@
-import React, { lazy, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { useAuthContext } from "@/providers/AuthContextProvider";
 import DeviceManagement from "@/pages/devices-management";
@@ -26,12 +26,18 @@ import AppLayout from "@/layouts/AppLayout";
 import GuestLayout from "@/layouts/GuestLayout";
 import ErrorLayout from "@/layouts/ErrorLayout";
 import { ForcePasswordChangeModal } from "@/components/user-management/force-password-change-modal";
+import PageLoadingFallback from "@/components/common/PageLoadingFallback";
 
 // Automation pages are rarely visited and pull in the flow editor (@xyflow/react),
 // so they load on demand instead of being part of the main bundle.
 const AutomationList = lazy(() => import("@/pages/automations"));
 const AutomationBuilder = lazy(() => import("@/pages/automations/builder"));
 const AutomationLogs = lazy(() => import("@/pages/automations/logs"));
+
+// Suspense wraps only the lazy pages. A boundary around every page would also catch
+// translation namespaces loading on first visit (useTranslation suspends) and blank
+// out pages such as remote control; without one, React keeps the previous screen.
+const lazyPage = (page: React.ReactNode) => <Suspense fallback={<PageLoadingFallback />}>{page}</Suspense>;
 
 const PUBLIC_PAGES = ["/", "/login", "/register", "/forgot-password", "/email-verification", "/reset-password", "/404", "/apps"];
 const EXCLUDED_FROM_REDIRECT = ["/email-verification", "/reset-password", "/apps"];
@@ -208,19 +214,19 @@ const AppRouter: React.FC = () => {
 					/>
 					<Route
 						path="/automations"
-						element={<AutomationList />}
+						element={lazyPage(<AutomationList />)}
 					/>
 					<Route
 						path="/automations/builder"
-						element={<AutomationBuilder />}
+						element={lazyPage(<AutomationBuilder />)}
 					/>
 					<Route
 						path="/automations/builder/:automationId"
-						element={<AutomationBuilder />}
+						element={lazyPage(<AutomationBuilder />)}
 					/>
 					<Route
 						path="/automations/logs/:automationId"
-						element={<AutomationLogs />}
+						element={lazyPage(<AutomationLogs />)}
 					/>
 				</Route>
 

@@ -1,5 +1,4 @@
 import { useAuth } from "@/hooks/useAuth";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
@@ -7,7 +6,8 @@ const AuthorizingIndicator = () => {
 	const { t } = useTranslation("global");
 
 	return (
-		<div className="flex justify-center flex-col content-center items-center gap-6 mt-24">
+		// Same area and centring as PageLoadingFallback, so the spinner doesn't jump when one replaces the other
+		<div className="flex justify-center flex-col content-center items-center gap-6 min-h-[calc(100dvh-120px)]">
 			<LoadingSpinner />
 			<div className="text-gray-800 dark:text-gray-200 text-lg font-medium mb-4">{t("auth.authorizing")}</div>
 		</div>
@@ -48,21 +48,14 @@ const UnauthorizedIndicator = () => {
 function withAuthorization<P extends React.JSX.IntrinsicAttributes>(Component: React.FC<P>, requiredPermission: string): React.FC<P> {
 	const WrappedComponent: React.FC<P> = (props: P) => {
 		const { user, hasPermission, loading } = useAuth();
-		const [checking, setChecking] = useState(true);
-		const [hasAccess, setHasAccess] = useState(false);
 
-		useEffect(() => {
-			if (!loading) {
-				setHasAccess(!!user && hasPermission(requiredPermission));
-				setChecking(false);
-			}
-		}, [user, hasPermission, loading, requiredPermission]);
-
-		if (loading || checking) {
+		if (loading) {
 			return <AuthorizingIndicator />;
 		}
 
-		if (!hasAccess) {
+		// Checked during render rather than in an effect, so an already loaded user
+		// doesn't see the authorizing indicator flash for one render first
+		if (!user || !hasPermission(requiredPermission)) {
 			return <UnauthorizedIndicator />;
 		}
 
