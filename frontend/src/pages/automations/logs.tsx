@@ -38,6 +38,8 @@ const AutomationLogs: React.FC = () => {
 	const [logs, setLogs] = useState<AutomationLog[]>([]);
 	const [logsLoading, setLogsLoading] = useState(false);
 	const [automationNotFound, setAutomationNotFound] = useState(false);
+	// Starts true so the first render (before the fetch begins) shows the skeleton, not "not found"
+	const [automationLoading, setAutomationLoading] = useState(!!automationId);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState<"all" | "success" | "failed" | "skipped" | "partial" | "warning">("all");
 	const [currentPage, setCurrentPage] = useState(1);
@@ -93,9 +95,11 @@ const AutomationLogs: React.FC = () => {
 
 		try {
 			setAutomationNotFound(false);
+			setAutomationLoading(true);
 
 			// Load automation details
 			const automationResult = await fetchAutomation(automationId);
+			setAutomationLoading(false);
 
 			if (!automationResult.success) {
 				setAutomationNotFound(true);
@@ -107,6 +111,7 @@ const AutomationLogs: React.FC = () => {
 			await loadLogsStats();
 		} catch (error) {
 			console.error("Error loading automation:", error);
+			setAutomationLoading(false);
 			setAutomationNotFound(true);
 		}
 	};
@@ -279,7 +284,7 @@ const AutomationLogs: React.FC = () => {
 	const successRate = totalStats.total > 0 ? Math.round((totalStats.successful / totalStats.total) * 100) : 0;
 
 	// Show loading skeleton while fetching automation
-	if (loading && !currentAutomation) {
+	if (automationLoading || (loading && !currentAutomation)) {
 		return (
 			<div className="mx-auto space-y-6">
 				<div className="flex items-center gap-4">

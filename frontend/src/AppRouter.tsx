@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { lazy, useEffect, useState } from "react";
 import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { useAuthContext } from "@/providers/AuthContextProvider";
 import DeviceManagement from "@/pages/devices-management";
@@ -25,10 +25,13 @@ import LoadingPage from "@/components/common/loadingPage";
 import AppLayout from "@/layouts/AppLayout";
 import GuestLayout from "@/layouts/GuestLayout";
 import ErrorLayout from "@/layouts/ErrorLayout";
-import AutomationList from "@/pages/automations";
-import AutomationBuilder from "@/pages/automations/builder";
-import AutomationLogs from "@/pages/automations/logs";
 import { ForcePasswordChangeModal } from "@/components/user-management/force-password-change-modal";
+
+// Automation pages are rarely visited and pull in the flow editor (@xyflow/react),
+// so they load on demand instead of being part of the main bundle.
+const AutomationList = lazy(() => import("@/pages/automations"));
+const AutomationBuilder = lazy(() => import("@/pages/automations/builder"));
+const AutomationLogs = lazy(() => import("@/pages/automations/logs"));
 
 const PUBLIC_PAGES = ["/", "/login", "/register", "/forgot-password", "/email-verification", "/reset-password", "/404", "/apps"];
 const EXCLUDED_FROM_REDIRECT = ["/email-verification", "/reset-password", "/apps"];

@@ -85,7 +85,8 @@ export default defineConfig(({ mode }) => {
 					},
 				},
 			},
-			chunkSizeWarningLimit: 1000,
+			// Tripwire set ~10% above the main chunk's size (~1080 kB) so unexpected growth still warns.
+			chunkSizeWarningLimit: 1200,
 		},
 	};
 });
