@@ -8,72 +8,38 @@ import TemperaturesChartContainer from "@/components/remoteControl/shared/charts
 import MonthlyTemperaturesContainer from "@/components/remoteControl/shared/charts/MonthlyTemperatures";
 import ConnectionStatusIndicator from "@/components/remoteControl/shared/ConnectionStatusIndicator";
 import DeviceLoader from "@/components/remoteControl/shared/DeviceLoader";
-import { LayoutDashboard, Sliders, Boxes, Box, RefreshCw, Loader2 } from "lucide-react";
+import { LayoutDashboard, Sliders, Boxes, Box, RefreshCw, Loader2, Settings2 } from "lucide-react";
 import DeviceParameters from "./DeviceParameters";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
 import { useDevices } from "@/hooks/useDevices";
 import { useAuth } from "@/hooks/useAuth";
 import { Device } from "@/api/devices/model";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { getMbpTopicRoot, getRegisterDivisor, isModelUnset, MbpFormat, MbpModel } from "@/features/mbp/protocol";
+import type { MbpDeviceData } from "@/features/mbp/types";
+import { getMbpProfile } from "@/features/mbp/profiles";
 
-export interface DeviceData {
-	[key: string]: number | string | undefined;
-	reg_0?: number;
-	reg_1?: number;
-	reg_2?: number;
-	reg_3?: number;
-	reg_4?: number;
-	reg_5?: number;
-	reg_6?: number;
-	reg_100?: number;
-	reg_101?: number;
-	reg_102?: number;
-	reg_104?: number;
-	reg_105?: number;
-	reg_106?: number;
-	reg_107?: number;
-	reg_108?: number;
-	reg_109?: number;
-	reg_110?: number;
-	reg_111?: number;
-	reg_112?: number;
-	reg_113?: number;
-	reg_114?: number;
-	reg_115?: number;
-	reg_117?: number;
-	reg_120?: number;
-	reg_121?: number;
-	reg_122?: number;
-	reg_124?: number;
-	reg_128?: number;
-	reg_129?: number;
-	reg_130?: number;
-	reg_132?: number;
-	reg_135?: number;
-	reg_136?: number;
-	reg_137?: number;
-	reg_138?: number;
-	reg_206?: number;
-	reg_210?: number;
-	reg_211?: number;
-	reg_265?: number;
-	reg_266?: number;
-	reg_267?: number;
-	reg_268?: number;
-
-	script_version?: string;
-	fhi?: number;
-}
-
-interface RemoteControlMqttRpiProps {
+interface MbpRemoteControlProps {
 	device: Device;
-	onDataReceived?: (data: DeviceData) => void;
+	onDataReceived?: (data: MbpDeviceData) => void;
 	onVersionUpdate?: (fwVersion: string, scriptVersion: string) => void;
 }
 
 const CONNECTION_TIMEOUT = 15000;
 
-const deviceDataReducer = (state: DeviceData, action: { type: string; payload?: DeviceData }) => {
+/** Registers of data/remote shown on the overview (both models; 11–20 and 284–287 only on Midea). */
+const REMOTE_REGISTERS = [
+	0, 1, 2, 3, 4, 5, 6, 11, 12, 14, 15, 16, 17, 18, 19, 20, 100, 101, 102, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 117, 120, 121,
+	122, 124, 128, 129, 130, 132, 135, 136, 137, 138, 206, 210, 211, 265, 266, 267, 268, 284, 285, 286, 287,
+];
+
+interface MbpStatus {
+	model?: MbpModel;
+	ip_address?: string | null;
+}
+
+const deviceDataReducer = (state: MbpDeviceData, action: { type: string; payload?: MbpDeviceData }) => {
 	switch (action.type) {
 		case "UPDATE":
 			return { ...state, ...action.payload };
@@ -84,13 +50,20 @@ const deviceDataReducer = (state: DeviceData, action: { type: string; payload?: 
 	}
 };
 
-const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onDataReceived, onVersionUpdate }) => {
+const MbpRemoteControl: React.FC<MbpRemoteControlProps> = ({ device, onDataReceived, onVersionUpdate }) => {
 	const { t } = useTranslation("remote-control");
 	const { updateDeviceVersions } = useDevices();
 	const { client, connectionStatus, error, connectClient, disconnectClient, publishMessage, subscribeToTopic, lastMessage } = useMqtt(device.id);
 
 	const { hasPermission } = useAuth();
 	const canViewExtendedParams = hasPermission("edit-all-parameters");
+
+	const topicRoot = useMemo(() => getMbpTopicRoot(device.id), [device.id]);
+	// Controller model + temperature precision from the latest payload (scaling of raw values)
+	const [format, setFormat] = useState<MbpFormat>({});
+	const formatRef = useRef<MbpFormat>({});
+	// Latest data/status: model "unset" means no telemetry until the model is chosen on the gateway
+	const [gatewayStatus, setGatewayStatus] = useState<MbpStatus | null>(null);
 
 	const [deviceData, dispatchDeviceData] = useReducer(deviceDataReducer, {});
 
@@ -110,7 +83,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 
 	const connectionStatusRef = useRef(deviceConnectionStatus);
 
-	const [extendedData, setExtendedData] = useState<DeviceData>({});
+	const [extendedData, setExtendedData] = useState<MbpDeviceData>({});
 	const [showExtendedParams, setShowExtendedParams] = useState<boolean>(false);
 	const [lastExtendedMessageTimestamp, setLastExtendedMessageTimestamp] = useState<number | null>(null);
 	const [extendedReloading, setExtendedReloading] = useState<boolean>(false);
@@ -194,8 +167,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		const setupSubscription = async () => {
 			if (connectionStatus !== "connected" || isSubscribed.current) return;
 			try {
-				const topic = `daitsu/v1/${device.id}/data/remote`;
-				await subscribeToTopic(topic);
+				await subscribeToTopic([`${topicRoot}/data/remote`, `${topicRoot}/data/status`]);
 				isSubscribed.current = true;
 				sendInitialMessage();
 			} catch (err) {
@@ -207,7 +179,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		const sendInitialMessage = async () => {
 			if (connectionStatus !== "connected" || !isSubscribed.current || hasPublishedInitialMessage.current) return;
 			try {
-				const sendTopic = `daitsu/v1/${device.id}/cmd/remote_control`;
+				const sendTopic = `${topicRoot}/cmd/remote_control`;
 				await publishMessage(sendTopic, JSON.stringify({ send: 1 }), { qos: 1 });
 				hasPublishedInitialMessage.current = true;
 			} catch (err) {
@@ -217,7 +189,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 
 		setupSubscription();
 		startConnectionTimeout();
-	}, [connectionStatus, subscribeToTopic, publishMessage, device.id]);
+	}, [connectionStatus, subscribeToTopic, publishMessage, topicRoot]);
 
 	useEffect(() => {
 		if (!lastMessage) return;
@@ -227,12 +199,27 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		lastProcessedMessage.current = messageId;
 
 		try {
-			resetConnectionTimeout();
-
 			const { topic, message } = lastMessage;
 			const payload = JSON.parse(message);
 
-			if (topic === `daitsu/v1/${device.id}/data/parameters`) {
+			if (topic === `${topicRoot}/data/status`) {
+				// Status (every 5 min) only tells the model; it does not mean telemetry is flowing
+				setGatewayStatus({ model: payload.model, ip_address: payload.ip_address });
+				return;
+			}
+
+			resetConnectionTimeout();
+
+			const nextFormat: MbpFormat = {
+				model: payload.model ?? formatRef.current.model,
+				precision: "precision" in payload ? payload.precision : formatRef.current.precision,
+			};
+			if (nextFormat.model !== formatRef.current.model || nextFormat.precision !== formatRef.current.precision) {
+				formatRef.current = nextFormat;
+				setFormat(nextFormat);
+			}
+
+			if (topic === `${topicRoot}/data/parameters`) {
 				const formattedPayload = formatExtendedPayload(payload);
 				setExtendedData((prev) => ({ ...prev, ...formattedPayload }));
 				setLastExtendedMessageTimestamp(Date.now());
@@ -244,53 +231,11 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 				return;
 			}
 
-			let newData: DeviceData = {};
+			let newData: MbpDeviceData = {};
 
-			if (topic === `daitsu/v1/${device.id}/data/remote`) {
+			if (topic === `${topicRoot}/data/remote`) {
 				newData = {
-					reg_0: payload.reg_0,
-					reg_1: payload.reg_1,
-					reg_2: payload.reg_2,
-					reg_3: payload.reg_3,
-					reg_4: payload.reg_4,
-					reg_5: payload.reg_5,
-					reg_6: payload.reg_6,
-					reg_100: payload.reg_100,
-					reg_101: payload.reg_101,
-					reg_102: payload.reg_102,
-					reg_104: payload.reg_104,
-					reg_105: payload.reg_105,
-					reg_106: payload.reg_106,
-					reg_107: payload.reg_107,
-					reg_108: payload.reg_108,
-					reg_109: payload.reg_109,
-					reg_110: payload.reg_110,
-					reg_111: payload.reg_111,
-					reg_112: payload.reg_112,
-					reg_113: payload.reg_113,
-					reg_114: payload.reg_114,
-					reg_115: payload.reg_115,
-					reg_117: payload.reg_117,
-					reg_120: payload.reg_120,
-					reg_121: payload.reg_121,
-					reg_122: payload.reg_122,
-					reg_124: payload.reg_124,
-					reg_128: payload.reg_128,
-					reg_129: payload.reg_129,
-					reg_130: payload.reg_130,
-					reg_132: payload.reg_132,
-					reg_135: payload.reg_135,
-					reg_136: payload.reg_136,
-					reg_137: payload.reg_137,
-					reg_138: payload.reg_138,
-					reg_206: payload.reg_206,
-					reg_210: payload.reg_210,
-					reg_211: payload.reg_211,
-					reg_265: payload.reg_265,
-					reg_266: payload.reg_266,
-					reg_267: payload.reg_267,
-					reg_268: payload.reg_268,
-
+					...Object.fromEntries(REMOTE_REGISTERS.map((register) => [`reg_${register}`, payload[`reg_${register}`]])),
 					script_version: payload.script_version,
 					fhi: payload.fhi,
 				};
@@ -312,7 +257,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		} catch (err) {
 			console.error("Error processing MQTT message:", err);
 		}
-	}, [lastMessage, deviceData, onDataReceived, resetConnectionTimeout, containerPageShown, extendedReloading]);
+	}, [lastMessage, deviceData, onDataReceived, resetConnectionTimeout, containerPageShown, extendedReloading, topicRoot]);
 
 	useEffect(() => {
 		if (!lastMessageTimestamp) return;
@@ -352,39 +297,30 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		reconnect: retryConnection,
 	});
 
-	const publishMqtt = useCallback(
-		async (register: number, value: number) => {
-			const topic = `daitsu/v1/${device.id}/cmd/prmt_change_1`;
+	const publishRegister = useCallback(
+		async (command: "prmt_change_1" | "prmt_change_2", register: number, value: number) => {
+			// The UI sends raw values; their scale must be known (Midea temperature precision)
+			if (getRegisterDivisor(formatRef.current, register) === null) {
+				console.error(`Register ${register} not written: temperature precision of the controller unknown`);
+				return;
+			}
 			const message = JSON.stringify({
 				reg_change: 1,
 				reg_name: register,
 				reg_value: value,
 			});
 			try {
-				await publishMessage(topic, message, { qos: 1 });
+				await publishMessage(`${topicRoot}/cmd/${command}`, message, { qos: 1 });
 			} catch (error) {
 				console.error("Failed to publish MQTT message:", error);
 			}
 		},
-		[device.id, publishMessage],
+		[topicRoot, publishMessage],
 	);
 
-	const publishMqttExtended = useCallback(
-		async (register: number, value: number) => {
-			const topic = `daitsu/v1/${device.id}/cmd/prmt_change_2`;
-			const message = JSON.stringify({
-				reg_change: 1,
-				reg_name: register,
-				reg_value: value,
-			});
-			try {
-				await publishMessage(topic, message, { qos: 1 });
-			} catch (error) {
-				console.error("Failed to publish MQTT message:", error);
-			}
-		},
-		[device.id, publishMessage],
-	);
+	const publishMqtt = useCallback((register: number, value: number) => publishRegister("prmt_change_1", register, value), [publishRegister]);
+
+	const publishMqttExtended = useCallback((register: number, value: number) => publishRegister("prmt_change_2", register, value), [publishRegister]);
 
 	const toggleExtendedParameters = useCallback(() => {
 		if (!canViewExtendedParams) return;
@@ -399,11 +335,11 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		const setupExtendedSubscription = async () => {
 			try {
 				setExtendedReloading(true);
-				const topic = `daitsu/v1/${device.id}/data/parameters`;
+				const topic = `${topicRoot}/data/parameters`;
 				await subscribeToTopic(topic);
 				isExtendedSubscribed.current = true;
 
-				const sendTopic = `daitsu/v1/${device.id}/cmd/all_prmts`;
+				const sendTopic = `${topicRoot}/cmd/all_prmts`;
 				await publishMessage(sendTopic, JSON.stringify({ send: 1 }), { qos: 1 });
 			} catch (err) {
 				console.error("Failed to subscribe to extended parameters topic:", err);
@@ -415,7 +351,7 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		};
 
 		setupExtendedSubscription();
-	}, [showExtendedParams, connectionStatus, subscribeToTopic, publishMessage, device.id]);
+	}, [showExtendedParams, connectionStatus, subscribeToTopic, publishMessage, topicRoot]);
 
 	const refreshExtendedData = useCallback(async () => {
 		setExtendedReloading(true);
@@ -423,21 +359,21 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 		setLastExtendedMessageTimestamp(null);
 		setShowReloadButton(false);
 		try {
-			const sendTopic = `daitsu/v1/${device.id}/cmd/all_prmts`;
+			const sendTopic = `${topicRoot}/cmd/all_prmts`;
 			await publishMessage(sendTopic, JSON.stringify({ send: 1 }));
 		} catch (err) {
 			console.error("Failed to refresh extended parameters:", err);
 		}
-	}, [device.id, publishMessage]);
+	}, [topicRoot, publishMessage]);
 
 	useEffect(() => {
 		if ((deviceConnectionStatus === "disconnected" || deviceConnectionStatus === "offline") && isExtendedSubscribed.current) {
 			if (client && connectionStatus === "connected") {
-				client.unsubscribe(`daitsu/v1/${device.id}/data/parameters`);
+				client.unsubscribe(`${topicRoot}/data/parameters`);
 			}
 			isExtendedSubscribed.current = false;
 		}
-	}, [deviceConnectionStatus, client, connectionStatus, device.id]);
+	}, [deviceConnectionStatus, client, connectionStatus, topicRoot]);
 
 	useEffect(() => {
 		if (deviceConnectionStatus === "connected" && lastExtendedMessageTimestamp) {
@@ -511,28 +447,21 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 	);
 
 	const parametersData = useMemo(() => {
-		const baseParams = {
-			reg_0: deviceData.reg_0,
-			reg_1: deviceData.reg_1,
-			reg_2: deviceData.reg_2,
-			reg_3: deviceData.reg_3,
-			reg_4: deviceData.reg_4,
-			reg_5: deviceData.reg_5,
-			reg_6: deviceData.reg_6,
-			reg_265: deviceData.reg_265,
-			reg_266: deviceData.reg_266,
-			reg_267: deviceData.reg_267,
-			reg_268: deviceData.reg_268,
-
-			fhi: canViewExtendedParams ? deviceData.fhi : undefined,
-		};
-
 		if (showExtendedParams && canViewExtendedParams) {
 			return { ...extendedData };
 		}
 
-		return baseParams;
-	}, [showExtendedParams, extendedData, deviceData, canViewExtendedParams]);
+		// Outside extended mode: the parameters marked user_access in the model's JSON (the flags
+		// are the same in both languages), with their values from data/remote
+		const definitions = getMbpProfile(format.model).parameters.en;
+		const userParameters = Object.keys(definitions).filter((key) => definitions[key].user_access);
+
+		return {
+			...Object.fromEntries(userParameters.map((key) => [key, deviceData[key]])),
+			// A gateway setting, not a controller parameter: shown to users with the permission
+			fhi: canViewExtendedParams ? deviceData.fhi : undefined,
+		} as MbpDeviceData;
+	}, [showExtendedParams, extendedData, deviceData, canViewExtendedParams, format.model]);
 
 	return (
 		<div className="space-y-4">
@@ -588,16 +517,23 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 							className="flex flex-wrap items-start gap-8"
 						>
 							<div className="max-sm:-mx-[calc((100vw-100%)/2)] w-full max-sm:w-screen">
-								<HomeDashboard deviceData={overviewData} />
+								<HomeDashboard
+									deviceData={overviewData}
+									format={format}
+								/>
 							</div>
 							<div className="flex justify-between gap-4 max-md:gap-6 max-sm:flex-col max-[1600px]:flex-col w-full">
 								<TemperaturesChartContainer device={device} />
 								<MonthlyTemperaturesContainer device={device} />
 							</div>
 							<div className="flex gap-4 max-md:gap-6 max-sm:flex-col max-[1200px]:flex-col w-full">
-								<TemperatureDisplay data={temperatureData} />
+								<TemperatureDisplay
+									data={temperatureData}
+									format={format}
+								/>
 								<DeviceStates
 									data={stateData}
+									format={format}
 									hasExtendedView={canViewExtendedParams}
 								/>
 							</div>
@@ -642,10 +578,17 @@ const RemoteControlMqttRpi: React.FC<RemoteControlMqttRpiProps> = ({ device, onD
 								deviceData={parametersData}
 								onUpdateParameter={showExtendedParams ? publishMqttExtended : publishMqtt}
 								isExtendedMode={showExtendedParams}
+								format={format}
 							/>
 						</>
 					)}
 				</div>
+			) : gatewayStatus && isModelUnset(gatewayStatus) ? (
+				<Alert className="mt-8 max-w-2xl mx-auto">
+					<Settings2 className="h-4 w-4" />
+					<AlertTitle>{t("modelUnset.title")}</AlertTitle>
+					<AlertDescription>{t("modelUnset.description", { url: `http://${gatewayStatus.ip_address || device.ip || "<device>"}:8888` })}</AlertDescription>
+				</Alert>
 			) : (
 				<DeviceLoader />
 			)}
@@ -674,4 +617,4 @@ export const formatExtendedPayload = (payload: ExtendedPayload): ExtendedPayload
 	return formatted;
 };
 
-export default RemoteControlMqttRpi;
+export default MbpRemoteControl;

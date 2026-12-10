@@ -3,6 +3,9 @@ import ErrorHint from "@/components/remoteControl/shared/ErrorHint";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { NotebookText } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { DisplayType } from "@/utils/displayTypeUtils";
+import { getMbpProfile } from "@/features/mbp/profiles";
+import type { MbpFormat } from "@/features/mbp/protocol";
 
 interface DeviceStatesProps {
 	data: {
@@ -18,18 +21,23 @@ interface DeviceStatesProps {
 		reg_130?: number;
 		script_version?: string;
 	};
+	format: MbpFormat;
 	hasExtendedView?: boolean;
 }
 
-const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) => {
+const DeviceStates: React.FC<DeviceStatesProps> = ({ data, format, hasExtendedView }) => {
 	const { t } = useTranslation("remote-control");
+	const profile = getMbpProfile(format.model);
 
 	const display_version: boolean = false;
 
-	const getLabel = (key: string) => t(`daitsu.deviceStates.labels.${key}`);
+	const getLabel = (key: string) => t(`mbp.deviceStates.labels.${key}`);
 
 	const getBitName = (register: string, bit: number): string => {
-		return t(`daitsu.deviceStates.bits.${register}.bit${bit}`);
+		const label = t(`mbp.deviceStates.bits.${register}.bit${bit}`);
+		// Bits whose meaning differs on this model
+		const overrides = profile.statusBitLabelOverrides;
+		return overrides ? t(`${overrides}.${register}.bit${bit}`, { defaultValue: label }) : label;
 	};
 
 	const createBitCards = (value: number | undefined, register: string, bitIndices: number[]): { key: string; value: number | undefined; bitNumber: number }[] => {
@@ -64,7 +72,7 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) =>
 				<div className="px-3 py-2 md:px-4 md:py-3 bg-white dark:bg-zinc-900 h-full flex flex-col justify-between">
 					<div className="text-[13px] min-[1700px]:text-[14px] leading-[1.4] font-medium text-gray-500 dark:text-gray-400">{getBitName(register, bitNumber)}</div>
 					<div className={`mt-1 text-[16px] min-[1700px]:text-[17px] leading-[1.5] font-semibold ${textColor}`}>
-						{isUnknown ? t("daitsu.deviceStates.values.unknown") : isOn ? t("daitsu.deviceStates.values.on") : t("daitsu.deviceStates.values.off")}
+						{isUnknown ? t("mbp.deviceStates.values.unknown") : isOn ? t("mbp.deviceStates.values.on") : t("mbp.deviceStates.values.off")}
 					</div>
 				</div>
 				<div className={`h-2 min-h-2 w-full ${bgColor}`}></div>
@@ -73,36 +81,36 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) =>
 	};
 
 	const getStateDescription = (key: string, value: number | undefined): string => {
-		if (value === undefined) return t("daitsu.deviceStates.values.unknown");
+		if (value === undefined) return t("mbp.deviceStates.values.unknown");
 
 		switch (key) {
 			case "reg_100":
-				return `${value} ${t("daitsu.deviceStates.units.hz")}`;
+				return `${value} ${t("mbp.deviceStates.units.hz")}`;
 			case "reg_101":
 				switch (value) {
 					case 0:
-						return t("daitsu.deviceStates.values.modes.off");
+						return t("mbp.deviceStates.values.modes.off");
 					case 2:
-						return t("daitsu.deviceStates.values.modes.cooling");
+						return t("mbp.deviceStates.values.modes.cooling");
 					case 3:
-						return t("daitsu.deviceStates.values.modes.heating");
+						return t("mbp.deviceStates.values.modes.heating");
 					default:
-						return t("daitsu.deviceStates.values.unknown");
+						return t("mbp.deviceStates.values.unknown");
 				}
 			case "reg_102":
-				return `${value} ${t("daitsu.deviceStates.units.rpm")}`;
+				return `${value} ${t("mbp.deviceStates.units.rpm")}`;
 			case "reg_122":
-				return `${value} ${t("daitsu.deviceStates.units.hours")}`;
+				return `${value} ${t("mbp.deviceStates.units.hours")}`;
 			case "reg_124":
-				return value > 0 ? `${t("daitsu.deviceStates.values.error")}: ${value}` : t("daitsu.deviceStates.values.noError");
+				return value > 0 ? `${t("mbp.deviceStates.values.error")}: ${value}` : t("mbp.deviceStates.values.noError");
 			case "reg_128":
 			case "reg_129":
 				// These will be handled by renderBitField in the component
 				return `0x${value.toString(16).toUpperCase().padStart(4, "0")}`;
 			case "reg_132":
-				return `${value} ${t("daitsu.deviceStates.units.hz")}`;
+				return `${value} ${t("mbp.deviceStates.units.hz")}`;
 			case "reg_138":
-				return `${value} ${t("daitsu.deviceStates.units.m3h")}`;
+				return `${value} ${t("mbp.deviceStates.units.m3h")}`;
 			default:
 				return value.toString();
 		}
@@ -218,13 +226,9 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) =>
 
 	const circulatorCards = createBitCards(data.reg_129, "reg_129", [3, 6, 8]);
 
-	// Define which specific bits to display for each register
-	const reg128DisplayBits = [1, 2, 3, 4, 5, 6, 7, 8, 9]; // Display all bits 0-9
-	const reg129DisplayBits = [11, 12, 13, 14, 15]; // Display all bits 0-15
-
 	// Create individual bit cards for reg_128 and reg_129
-	const reg128BitCards = createBitCards(data.reg_128, "reg_128", reg128DisplayBits);
-	const reg129BitCards = createBitCards(data.reg_129, "reg_129", reg129DisplayBits);
+	const reg128BitCards = createBitCards(data.reg_128, "reg_128", profile.statusBits.reg_128);
+	const reg129BitCards = createBitCards(data.reg_129, "reg_129", profile.statusBits.reg_129);
 
 	const firmwareInfo = [{ key: "script_version", value: data.script_version as any }];
 
@@ -243,10 +247,10 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) =>
 						{key === "reg_124" ? (
 							<ErrorHint
 								errorCode={value ? (value as number) : 0}
-								displayType="3"
+								displayType={DisplayType.MBP}
 							/>
 						) : key === "script_version" ? (
-							value || t("daitsu.deviceStates.values.unknown")
+							value || t("mbp.deviceStates.values.unknown")
 						) : (
 							getStateDescription(key, value as number)
 						)}
@@ -269,26 +273,26 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) =>
 			<CardHeader>
 				<CardTitle className="text-xl font-bold flex items-center gap-2">
 					<NotebookText />
-					{t("daitsu.deviceStates.title")}
+					{t("mbp.deviceStates.title")}
 				</CardTitle>
 			</CardHeader>
 			<CardContent className="space-y-8">
 				<div className="space-y-8">
 					{/* Operation States */}
 					<div>
-						<SectionTitle title={t("daitsu.deviceStates.sections.operation")} />
+						<SectionTitle title={t("mbp.deviceStates.sections.operation")} />
 						<div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3 md:gap-4">{operationStates.map(renderStateCard)}</div>
 					</div>
 
 					{/* Blocking States */}
 					<div>
-						<SectionTitle title={t("daitsu.deviceStates.sections.blocking")} />
+						<SectionTitle title={t("mbp.deviceStates.sections.blocking")} />
 						<div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3 md:gap-4">{blockingStates.map(renderStateCard)}</div>
 					</div>
 
 					{/* Performance States */}
 					<div>
-						<SectionTitle title={t("daitsu.deviceStates.sections.performance")} />
+						<SectionTitle title={t("mbp.deviceStates.sections.performance")} />
 						<div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3 md:gap-4">
 							{performanceStates.map(renderStateCard)} {circulatorCards.map((card) => renderBitCard(card, "reg_129"))}
 						</div>
@@ -296,17 +300,17 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) =>
 
 					{hasExtendedView && (
 						<div>
-							<SectionTitle title={t("daitsu.deviceStates.sections.statusBits")} />
+							<SectionTitle title={t("mbp.deviceStates.sections.statusBits")} />
 							<div className="space-y-6">
 								{/* reg_128 Status Bit 1 */}
 								<div>
-									<h3 className="text-sm md:text-md font-medium text-gray-600 dark:text-gray-300 mb-3">{t("daitsu.deviceStates.labels.reg_128")}</h3>
+									<h3 className="text-sm md:text-md font-medium text-gray-600 dark:text-gray-300 mb-3">{t("mbp.deviceStates.labels.reg_128")}</h3>
 									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">{reg128BitCards.map((card) => renderBitCard(card, "reg_128"))}</div>
 								</div>
 
 								{/* reg_129 Load Output */}
 								<div>
-									<h3 className="text-sm md:text-md font-medium text-gray-600 dark:text-gray-300 mb-3">{t("daitsu.deviceStates.labels.reg_129")}</h3>
+									<h3 className="text-sm md:text-md font-medium text-gray-600 dark:text-gray-300 mb-3">{t("mbp.deviceStates.labels.reg_129")}</h3>
 									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">{reg129BitCards.map((card) => renderBitCard(card, "reg_129"))}</div>
 								</div>
 							</div>
@@ -316,7 +320,7 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data, hasExtendedView }) =>
 					{/* Firmware Info */}
 					{display_version && (
 						<div>
-							<SectionTitle title={t("daitsu.deviceStates.sections.firmware")} />
+							<SectionTitle title={t("mbp.deviceStates.sections.firmware")} />
 							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">{firmwareInfo.map(renderStateCard)}</div>
 						</div>
 					)}

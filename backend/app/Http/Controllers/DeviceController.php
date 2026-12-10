@@ -38,7 +38,7 @@ class DeviceController extends Controller
     {
         $user = Auth::user();
 
-        $devices = $user->devices()->with('description')->get();
+        $devices = $user->devices()->with(['description', 'type'])->get();
 
         return response()->json([
             'status' => 'success',
@@ -93,7 +93,7 @@ class DeviceController extends Controller
             }
         }
 
-        $devices = $query->paginate($request->get('pageSize', 10));
+        $devices = $query->with('type')->paginate($request->get('pageSize', 10));
 
         return DeviceResource::collection($devices);
     }

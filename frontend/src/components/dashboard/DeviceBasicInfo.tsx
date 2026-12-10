@@ -25,6 +25,10 @@ export function DeviceBasicInfo({ device }: DeviceBasicInfoProps) {
 					value={getDisplayTypeName(Number(device.display_type))}
 				/>
 				<InfoItem
+					label={t("more-info-sheet.basic-info.device-type")}
+					value={device.device_type_name || device.device_type_id || ""}
+				/>
+				<InfoItem
 					label={t("more-info-sheet.basic-info.sv")}
 					value={device.script_version}
 				/>

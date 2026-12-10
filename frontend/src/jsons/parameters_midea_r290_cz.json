@@ -1,0 +1,1511 @@
+{
+    "reg_0": {
+        "register": 0,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Zapnutí/vypnutí (stejné jako 14–17)",
+        "bits": {
+            "0": {
+                "description": "Topení/chlazení zóna 1/2 (regulace podle teploty místnosti)",
+                "options": {
+                    "0": "Vypnuto",
+                    "1": "Zapnuto"
+                },
+                "user_access": false
+            },
+            "1": {
+                "description": "Topení/chlazení (zóna 1)",
+                "options": {
+                    "0": "Vypnuto",
+                    "1": "Zapnuto"
+                }
+            },
+            "2": {
+                "description": "TUV",
+                "options": {
+                    "0": "Vypnuto",
+                    "1": "Zapnuto"
+                }
+            },
+            "3": {
+                "description": "Topení/chlazení (zóna 2)",
+                "options": {
+                    "0": "Vypnuto",
+                    "1": "Zapnuto"
+                }
+            }
+        }
+    },
+    "reg_1": {
+        "register": 1,
+        "type": "options",
+        "default_value": 3,
+        "user_access": true,
+        "description": "Režim",
+        "options": {
+            "1": "Auto",
+            "2": "Chlazení",
+            "3": "Vytápění"
+        }
+    },
+    "reg_2": {
+        "register": 2,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Teplota vody T1s (stejné jako 11/12)",
+        "ranges": {
+            "zone1": {
+                "description": "Žádaná teplota výstupu T1s (zóna 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 5,
+                "max_value": 75,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Žádaná teplota výstupu T1s (zóna 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 5,
+                "max_value": 75,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_3": {
+        "register": 3,
+        "type": "int",
+        "default_value": 21,
+        "user_access": true,
+        "description": "Žádaná teplota místnosti Tas",
+        "min_value": 17,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_4": {
+        "register": 4,
+        "type": "int",
+        "default_value": 50,
+        "user_access": true,
+        "description": "Žádaná teplota TUV T5s",
+        "min_value": 20,
+        "max_value": 75,
+        "unit": "°C"
+    },
+    "reg_5": {
+        "register": 5,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Nastavení funkcí",
+        "bits": {
+            "14": {
+                "description": "Obnovení po poruše C2",
+                "options": {
+                    "0": "Ne",
+                    "1": "Ano"
+                },
+                "user_access": false
+            },
+            "13": {
+                "description": "Křivka topení/chlazení (zóna 2)",
+                "options": {
+                    "0": "Neaktivní",
+                    "1": "Aktivní"
+                }
+            },
+            "12": {
+                "description": "Křivka topení/chlazení (zóna 1)",
+                "options": {
+                    "0": "Neaktivní",
+                    "1": "Aktivní"
+                }
+            },
+            "11": {
+                "description": "Cirkulační čerpadlo TUV (Pump_d)",
+                "options": {
+                    "0": "Vypnuto",
+                    "1": "Zapnuto"
+                },
+                "user_access": false
+            },
+            "10": {
+                "description": "ECO režim",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                },
+                "user_access": false
+            },
+            "8": {
+                "description": "Dovolená doma (pouze pro čtení)",
+                "options": {
+                    "0": "Vypnuto",
+                    "1": "Zapnuto"
+                },
+                "user_access": false
+            },
+            "7": {
+                "description": "Úroveň tichého režimu",
+                "options": {
+                    "0": "Úroveň 1",
+                    "1": "Úroveň 2"
+                },
+                "user_access": false
+            },
+            "6": {
+                "description": "Tichý režim",
+                "options": {
+                    "0": "Neaktivní",
+                    "1": "Aktivní"
+                }
+            },
+            "5": {
+                "description": "Dovolená pryč (pouze pro čtení)",
+                "options": {
+                    "0": "Vypnuto",
+                    "1": "Zapnuto"
+                },
+                "user_access": false
+            },
+            "4": {
+                "description": "Dezinfekce",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                },
+                "user_access": false
+            }
+        }
+    },
+    "reg_6": {
+        "register": 6,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Výběr klimatické křivky (stejné jako 18/19)",
+        "ranges": {
+            "zone1": {
+                "description": "Číslo křivky topení/chlazení (zóna 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 1,
+                "max_value": 9
+            },
+            "zone2": {
+                "description": "Číslo křivky topení/chlazení (zóna 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 1,
+                "max_value": 9
+            }
+        }
+    },
+    "reg_7": {
+        "register": 7,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Nucený ohřev TUV",
+        "options": {
+            "0": "Neplatné",
+            "1": "Nuceně zapnuto",
+            "2": "Nuceně vypnuto"
+        }
+    },
+    "reg_8": {
+        "register": 8,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Nucený TBH (ohřívač zásobníku TUV)",
+        "options": {
+            "0": "Neplatné",
+            "1": "Nuceně zapnuto",
+            "2": "Nuceně vypnuto"
+        }
+    },
+    "reg_9": {
+        "register": 9,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Nucený IBH (záložní ohřívač)",
+        "options": {
+            "0": "Neplatné",
+            "1": "Nuceně zapnuto",
+            "2": "Nuceně vypnuto"
+        }
+    },
+    "reg_10": {
+        "register": 10,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "t_SG_MAX - Max. doba provozu při vysoké ceně elektřiny (smart grid)",
+        "min_value": 0,
+        "max_value": 24,
+        "unit": "hodin"
+    },
+    "reg_11": {
+        "register": 11,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Žádaná teplota výstupu T1s (zóna 1)",
+        "min_value": 5,
+        "max_value": 75,
+        "unit": "°C"
+    },
+    "reg_12": {
+        "register": 12,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Žádaná teplota výstupu T1s2 (zóna 2)",
+        "min_value": 5,
+        "max_value": 75,
+        "unit": "°C"
+    },
+    "reg_13": {
+        "register": 13,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "t_ANTILOCK - Doba protiblokovacího chodu SV1/SV4",
+        "min_value": 0,
+        "max_value": 60,
+        "unit": "s"
+    },
+    "reg_14": {
+        "register": 14,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Topení/chlazení (zóna 2)",
+        "options": {
+            "0": "Vypnuto",
+            "1": "Zapnuto"
+        }
+    },
+    "reg_15": {
+        "register": 15,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "TUV",
+        "options": {
+            "0": "Vypnuto",
+            "1": "Zapnuto"
+        }
+    },
+    "reg_16": {
+        "register": 16,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Topení/chlazení (zóna 1)",
+        "options": {
+            "0": "Vypnuto",
+            "1": "Zapnuto"
+        }
+    },
+    "reg_17": {
+        "register": 17,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Topení/chlazení zóna 1/2 (regulace podle teploty místnosti)",
+        "options": {
+            "0": "Vypnuto",
+            "1": "Zapnuto"
+        }
+    },
+    "reg_18": {
+        "register": 18,
+        "type": "int",
+        "default_value": 4,
+        "user_access": false,
+        "description": "Číslo křivky topení/chlazení (zóna 1)",
+        "min_value": 1,
+        "max_value": 9
+    },
+    "reg_19": {
+        "register": 19,
+        "type": "int",
+        "default_value": 4,
+        "user_access": false,
+        "description": "Číslo křivky topení/chlazení (zóna 2)",
+        "min_value": 1,
+        "max_value": 9
+    },
+    "reg_20": {
+        "register": 20,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Úroveň tichého režimu / boost",
+        "options": {
+            "0": "Tichý režim úroveň 1",
+            "1": "Tichý režim úroveň 2",
+            "2": "Režim boost"
+        }
+    },
+    "reg_201": {
+        "register": 201,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Horní limit T1s pro chlazení (pouze pro čtení)",
+        "ranges": {
+            "zone1": {
+                "description": "Horní limit T1s pro chlazení (zóna 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Horní limit T1s pro chlazení (zóna 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_202": {
+        "register": 202,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Dolní limit T1s pro chlazení (pouze pro čtení)",
+        "ranges": {
+            "zone1": {
+                "description": "Dolní limit T1s pro chlazení (zóna 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Dolní limit T1s pro chlazení (zóna 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_203": {
+        "register": 203,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Horní limit T1s pro vytápění (pouze pro čtení)",
+        "ranges": {
+            "zone1": {
+                "description": "Horní limit T1s pro vytápění (zóna 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Horní limit T1s pro vytápění (zóna 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_204": {
+        "register": 204,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Dolní limit T1s pro vytápění (pouze pro čtení)",
+        "ranges": {
+            "zone1": {
+                "description": "Dolní limit T1s pro vytápění (zóna 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Dolní limit T1s pro vytápění (zóna 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_205": {
+        "register": 205,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "Horní limit nastavení Tas (pouze pro čtení)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_206": {
+        "register": 206,
+        "type": "int",
+        "default_value": 17,
+        "user_access": false,
+        "description": "Dolní limit nastavení Tas (pouze pro čtení)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_207": {
+        "register": 207,
+        "type": "int",
+        "default_value": 75,
+        "user_access": false,
+        "description": "Horní limit nastavení T5s (pouze pro čtení)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_208": {
+        "register": 208,
+        "type": "int",
+        "default_value": 20,
+        "user_access": false,
+        "description": "Dolní limit nastavení T5s (pouze pro čtení)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_209": {
+        "register": 209,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "Doba chodu čerpadla Pump_d",
+        "min_value": 5,
+        "max_value": 120,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_210": {
+        "register": 210,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Nastavení parametrů 1",
+        "bits": {
+            "15": {
+                "description": "Funkce TUV",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "14": {
+                "description": "Ohřívač zásobníku TUV TBH (pouze pro čtení)",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "13": {
+                "description": "Funkce dezinfekce",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "12": {
+                "description": "Funkce čerpadla Pump_d",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "11": {
+                "description": "Funkce priority TUV",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "10": {
+                "description": "Čerpadlo Pump_d při dezinfekci",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "9": {
+                "description": "Funkce chlazení",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "8": {
+                "description": "Vysoká/nízká teplota T1s pro chlazení (pouze pro čtení)",
+                "options": {
+                    "0": "Nízká",
+                    "1": "Vysoká"
+                }
+            },
+            "7": {
+                "description": "Funkce vytápění",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "6": {
+                "description": "Vysoká/nízká teplota T1s pro vytápění (pouze pro čtení)",
+                "options": {
+                    "0": "Nízká",
+                    "1": "Vysoká"
+                }
+            },
+            "5": {
+                "description": "Tichý režim čerpadla Pump_i",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "4": {
+                "description": "Funkce teploty místnosti (Ta)",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "3": {
+                "description": "Funkce pokojového termostatu",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "2": {
+                "description": "Pokojový termostat: nastavení režimu",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "1": {
+                "description": "Pokojový termostat: dvě zóny",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "0": {
+                "description": "Priorita TUV",
+                "options": {
+                    "0": "Ne",
+                    "1": "Ano"
+                }
+            }
+        }
+    },
+    "reg_211": {
+        "register": 211,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Nastavení parametrů 2",
+        "bits": {
+            "15": {
+                "description": "Funkce ACS (pouze pro čtení)",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "14": {
+                "description": "M1M2 pro zapnutí/vypnutí AHS",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "13": {
+                "description": "Nastavení T1T2",
+                "options": {
+                    "0": "Ne",
+                    "1": "RT/Ta_PCB"
+                }
+            },
+            "12": {
+                "description": "Čidlo Tbt1",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "11": {
+                "description": "Délka potrubí F",
+                "options": {
+                    "0": "< 10 m",
+                    "1": "≥ 10 m"
+                }
+            },
+            "10": {
+                "description": "Nastavení solárního řízení",
+                "options": {
+                    "0": "Tsolar",
+                    "1": "SL1L2"
+                }
+            },
+            "8": {
+                "description": "Nastavení M1M2",
+                "options": {
+                    "0": "Dálkové zapnutí/vypnutí",
+                    "1": "Zapnutí/vypnutí TBH"
+                }
+            },
+            "7": {
+                "description": "Smart grid",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "5": {
+                "description": "Vysoká/nízká teplota chlazení zóny 2 (pouze pro čtení)",
+                "options": {
+                    "0": "Nízká",
+                    "1": "Vysoká"
+                }
+            },
+            "4": {
+                "description": "Vysoká/nízká teplota vytápění zóny 2 (pouze pro čtení)",
+                "options": {
+                    "0": "Nízká",
+                    "1": "Vysoká"
+                }
+            },
+            "3": {
+                "description": "Dvě zóny",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            },
+            "1": {
+                "description": "Čidlo Tbt",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            }
+        }
+    },
+    "reg_212": {
+        "register": 212,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "dT5_On - Teplotní rozdíl pro opětovné spuštění ohřevu TUV",
+        "min_value": 1,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_213": {
+        "register": 213,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "dT1S5",
+        "min_value": 5,
+        "max_value": 40,
+        "unit": "°C"
+    },
+    "reg_215": {
+        "register": 215,
+        "type": "int",
+        "default_value": 43,
+        "user_access": false,
+        "description": "T4DHWmax - Max. venkovní teplota pro ohřev TUV",
+        "min_value": 35,
+        "max_value": 43,
+        "unit": "°C"
+    },
+    "reg_216": {
+        "register": 216,
+        "type": "int",
+        "default_value": -10,
+        "user_access": false,
+        "description": "T4DHWmin - Min. venkovní teplota pro ohřev TUV",
+        "min_value": -25,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_217": {
+        "register": 217,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_TBH_delay - Zpoždění spuštění TBH",
+        "min_value": 0,
+        "max_value": 240,
+        "increment_value": 5,
+        "unit": "min"
+    },
+    "reg_218": {
+        "register": 218,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT5_TBH_off - Teplotní rozdíl pro vypnutí TBH",
+        "min_value": 0,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_219": {
+        "register": 219,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "T4_TBH_on - Venkovní teplota pro zapnutí TBH",
+        "min_value": -5,
+        "max_value": 50,
+        "unit": "°C"
+    },
+    "reg_220": {
+        "register": 220,
+        "type": "int",
+        "default_value": 65,
+        "user_access": false,
+        "description": "T5s_DI - Teplota dezinfekce",
+        "min_value": 60,
+        "max_value": 70,
+        "unit": "°C"
+    },
+    "reg_221": {
+        "register": 221,
+        "type": "int",
+        "default_value": 210,
+        "user_access": false,
+        "description": "t_DI_max - Maximální doba trvání dezinfekce",
+        "min_value": 90,
+        "max_value": 300,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_222": {
+        "register": 222,
+        "type": "int",
+        "default_value": 15,
+        "user_access": false,
+        "description": "t_DI_hightemp - Doba dezinfekce při vysoké teplotě",
+        "min_value": 5,
+        "max_value": 60,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_224": {
+        "register": 224,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1SC",
+        "min_value": 2,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_225": {
+        "register": 225,
+        "type": "int",
+        "default_value": 2,
+        "user_access": false,
+        "description": "dTSC",
+        "min_value": 1,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_226": {
+        "register": 226,
+        "type": "int",
+        "default_value": 43,
+        "user_access": false,
+        "description": "T4cmax - Max. venkovní teplota pro chlazení",
+        "min_value": 35,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_227": {
+        "register": 227,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "T4cmin - Min. venkovní teplota pro chlazení",
+        "min_value": -5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_229": {
+        "register": 229,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1SH",
+        "min_value": 2,
+        "max_value": 20,
+        "unit": "°C"
+    },
+    "reg_230": {
+        "register": 230,
+        "type": "int",
+        "default_value": 2,
+        "user_access": false,
+        "description": "dTSH",
+        "min_value": 1,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_231": {
+        "register": 231,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T4hmax - Max. venkovní teplota pro vytápění",
+        "min_value": 20,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_232": {
+        "register": 232,
+        "type": "int",
+        "default_value": -15,
+        "user_access": false,
+        "description": "T4hmin - Min. venkovní teplota pro vytápění",
+        "min_value": -25,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_233": {
+        "register": 233,
+        "type": "int",
+        "default_value": -5,
+        "user_access": false,
+        "description": "T4_IBH_on - Venkovní teplota pro zapnutí záložního ohřívače IBH",
+        "min_value": -15,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_234": {
+        "register": 234,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1_IBH_on - Teplotní rozdíl pro zapnutí IBH",
+        "min_value": 2,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_235": {
+        "register": 235,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_IBH_delay - Zpoždění spuštění IBH",
+        "min_value": 15,
+        "max_value": 120,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_237": {
+        "register": 237,
+        "type": "int",
+        "default_value": -5,
+        "user_access": false,
+        "description": "T4_AHS_on - Venkovní teplota pro zapnutí přídavného zdroje AHS",
+        "min_value": -15,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_238": {
+        "register": 238,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1_AHS_on - Teplotní rozdíl pro zapnutí AHS",
+        "min_value": 2,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_240": {
+        "register": 240,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_AHS_delay - Zpoždění spuštění AHS",
+        "min_value": 5,
+        "max_value": 120,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_241": {
+        "register": 241,
+        "type": "int",
+        "default_value": 120,
+        "user_access": false,
+        "description": "t_DHWHP_max - Max. doba ohřevu TUV tepelným čerpadlem",
+        "min_value": 10,
+        "max_value": 600,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_242": {
+        "register": 242,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_DHWHP_restrict - Omezená doba ohřevu TUV tepelným čerpadlem",
+        "min_value": 10,
+        "max_value": 600,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_243": {
+        "register": 243,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T4autocmin - Min. venkovní teplota pro automatické chlazení",
+        "min_value": 20,
+        "max_value": 29,
+        "unit": "°C"
+    },
+    "reg_244": {
+        "register": 244,
+        "type": "int",
+        "default_value": 17,
+        "user_access": false,
+        "description": "T4autohmax - Max. venkovní teplota pro automatické vytápění",
+        "min_value": 10,
+        "max_value": 17,
+        "unit": "°C"
+    },
+    "reg_245": {
+        "register": 245,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T1S_H.A_H - Režim dovolené: T1 při vytápění",
+        "min_value": 20,
+        "max_value": 29,
+        "unit": "°C"
+    },
+    "reg_246": {
+        "register": 246,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T5S_H.A_DHW - Režim dovolené: T5 při ohřevu TUV",
+        "min_value": 20,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_250": {
+        "register": 250,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Výkon IBH1",
+        "min_value": 0,
+        "max_value": 20,
+        "unit": "kW"
+    },
+    "reg_251": {
+        "register": 251,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Výkon IBH2",
+        "min_value": 0,
+        "max_value": 20,
+        "unit": "kW"
+    },
+    "reg_252": {
+        "register": 252,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Výkon TBH",
+        "min_value": 0,
+        "max_value": 20,
+        "unit": "kW"
+    },
+    "reg_255": {
+        "register": 255,
+        "type": "int",
+        "default_value": 8,
+        "user_access": false,
+        "description": "t_DRYUP - Vysoušení podlahy: dny náběhu",
+        "min_value": 4,
+        "max_value": 15,
+        "increment_value": 1,
+        "unit": "dní"
+    },
+    "reg_256": {
+        "register": 256,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "t_HIGHPEAK - Vysoušení podlahy: dny špičky",
+        "min_value": 3,
+        "max_value": 7,
+        "increment_value": 1,
+        "unit": "dní"
+    },
+    "reg_257": {
+        "register": 257,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "t_DRYDOWN - Vysoušení podlahy: dny poklesu",
+        "min_value": 4,
+        "max_value": 15,
+        "increment_value": 1,
+        "unit": "dní"
+    },
+    "reg_258": {
+        "register": 258,
+        "type": "int",
+        "default_value": 45,
+        "user_access": false,
+        "description": "t_DRYPEAK - Vysoušení podlahy: nejvyšší teplota",
+        "min_value": 30,
+        "max_value": 55,
+        "unit": "°C"
+    },
+    "reg_259": {
+        "register": 259,
+        "type": "int",
+        "default_value": 72,
+        "user_access": false,
+        "description": "t_ARSTH - Doba předehřevu podlahy",
+        "min_value": 48,
+        "max_value": 96,
+        "increment_value": 1,
+        "unit": "hodin"
+    },
+    "reg_260": {
+        "register": 260,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T1S - Teplota předehřevu podlahy",
+        "min_value": 25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_261": {
+        "register": 261,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "T1SetC1 - Zóna 1 vlastní křivka chlazení, teplota vody 1",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_262": {
+        "register": 262,
+        "type": "int",
+        "default_value": 16,
+        "user_access": false,
+        "description": "T1SetC2 - Zóna 1 vlastní křivka chlazení, teplota vody 2",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_263": {
+        "register": 263,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "T4C1 - Zóna 1 vlastní křivka chlazení, venkovní teplota 1",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_264": {
+        "register": 264,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T4C2 - Zóna 1 vlastní křivka chlazení, venkovní teplota 2",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_265": {
+        "register": 265,
+        "type": "int",
+        "default_value": 35,
+        "user_access": true,
+        "description": "T1SetH1 - Zóna 1 vlastní křivka vytápění, teplota vody 1",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_266": {
+        "register": 266,
+        "type": "int",
+        "default_value": 28,
+        "user_access": true,
+        "description": "T1SetH2 - Zóna 1 vlastní křivka vytápění, teplota vody 2",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_267": {
+        "register": 267,
+        "type": "int",
+        "default_value": -5,
+        "user_access": true,
+        "description": "T4H1 - Zóna 1 vlastní křivka vytápění, venkovní teplota 1",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_268": {
+        "register": 268,
+        "type": "int",
+        "default_value": 7,
+        "user_access": true,
+        "description": "T4H2 - Zóna 1 vlastní křivka vytápění, venkovní teplota 2",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_269": {
+        "register": 269,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Omezení příkonu",
+        "options": {
+            "0": "Žádné",
+            "1": "Typ 1",
+            "2": "Typ 2",
+            "3": "Typ 3",
+            "4": "Typ 4",
+            "5": "Typ 5",
+            "6": "Typ 6",
+            "7": "Typ 7",
+            "8": "Typ 8"
+        }
+    },
+    "reg_270": {
+        "register": 270,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "t_T4_FRESH - Doba obnovy venkovní teploty",
+        "ranges": {
+            "t_T4_FRESH_C": {
+                "description": "t_T4_FRESH_C (chlazení)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 1,
+                "max_value": 6,
+                "unit": "hodin"
+            },
+            "t_T4_FRESH_H": {
+                "description": "t_T4_FRESH_H (vytápění)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 1,
+                "max_value": 6,
+                "unit": "hodin"
+            }
+        }
+    },
+    "reg_271": {
+        "register": 271,
+        "type": "int",
+        "default_value": 2,
+        "user_access": false,
+        "description": "t_DELAY_PUMP - Zpoždění čerpadla Pump_i",
+        "min_value": 1,
+        "max_value": 20,
+        "unit": "hodin"
+    },
+    "reg_272": {
+        "register": 272,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Typ emise (0 = podlahové, 1 = fancoil, 2 = radiátory)",
+        "ranges": {
+            "zone2_cooling": {
+                "description": "Typ emise zóny 2 pro chlazení",
+                "start_bit": 12,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 2
+            },
+            "zone1_cooling": {
+                "description": "Typ emise zóny 1 pro chlazení",
+                "start_bit": 8,
+                "end_bit": 11,
+                "min_value": 0,
+                "max_value": 2
+            },
+            "zone2_heating": {
+                "description": "Typ emise zóny 2 pro vytápění",
+                "start_bit": 4,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 2
+            },
+            "zone1_heating": {
+                "description": "Typ emise zóny 1 pro vytápění",
+                "start_bit": 0,
+                "end_bit": 3,
+                "min_value": 0,
+                "max_value": 2
+            }
+        }
+    },
+    "reg_273": {
+        "register": 273,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Solární ohřev",
+        "ranges": {
+            "deltatsol": {
+                "description": "Deltatsol - Teplotní rozdíl solárního okruhu (°C)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 5,
+                "max_value": 20
+            },
+            "solar_function": {
+                "description": "Solární funkce (0 = ne, 1 = solár a TČ, 2 = pouze solár)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 2
+            }
+        }
+    },
+    "reg_274": {
+        "register": 274,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "AHS_PDC",
+        "bits": {
+            "0": {
+                "description": "EnSwitchPDC - Přepínání AHS / TČ podle ceny",
+                "options": {
+                    "0": "Zakázáno",
+                    "1": "Povoleno"
+                }
+            }
+        }
+    },
+    "reg_275": {
+        "register": 275,
+        "type": "int",
+        "default_value": 0.85,
+        "user_access": false,
+        "description": "Cena plynu",
+        "min_value": 0,
+        "max_value": 5
+    },
+    "reg_276": {
+        "register": 276,
+        "type": "int",
+        "default_value": 0.2,
+        "user_access": false,
+        "description": "Cena elektřiny",
+        "min_value": 0,
+        "max_value": 5
+    },
+    "reg_277": {
+        "register": 277,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "SETHEATER - Žádaná teplota přídavného ohřívače",
+        "ranges": {
+            "max": {
+                "description": "MAX-SETHEATER",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 80,
+                "unit": "°C"
+            },
+            "min": {
+                "description": "MIN-SETHEATER",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 80,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_278": {
+        "register": 278,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "SIGHEATER - Signál přídavného ohřívače",
+        "ranges": {
+            "max": {
+                "description": "MAX-SIGHEATER",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 10,
+                "unit": "V"
+            },
+            "min": {
+                "description": "MIN-SIGHEATER",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 10,
+                "unit": "V"
+            }
+        }
+    },
+    "reg_279": {
+        "register": 279,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t2_ANTILOCK_SV - Doba protiblokovacího chodu ventilů",
+        "min_value": 0,
+        "max_value": 240,
+        "increment_value": 1,
+        "unit": "s"
+    },
+    "reg_280": {
+        "register": 280,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "Zone2T1SetC1 - Zóna 2 vlastní křivka chlazení, teplota vody 1",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_281": {
+        "register": 281,
+        "type": "int",
+        "default_value": 16,
+        "user_access": false,
+        "description": "Zone2T1SetC2 - Zóna 2 vlastní křivka chlazení, teplota vody 2",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_282": {
+        "register": 282,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Zone2T4C1 - Zóna 2 vlastní křivka chlazení, venkovní teplota 1",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_283": {
+        "register": 283,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "Zone2T4C2 - Zóna 2 vlastní křivka chlazení, venkovní teplota 2",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_284": {
+        "register": 284,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Zone2T1SetH1 - Zóna 2 vlastní křivka vytápění, teplota vody 1",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_285": {
+        "register": 285,
+        "type": "int",
+        "default_value": 28,
+        "user_access": false,
+        "description": "Zone2T1SetH2 - Zóna 2 vlastní křivka vytápění, teplota vody 2",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_286": {
+        "register": 286,
+        "type": "int",
+        "default_value": -5,
+        "user_access": false,
+        "description": "Zone2T4H1 - Zóna 2 vlastní křivka vytápění, venkovní teplota 1",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_287": {
+        "register": 287,
+        "type": "int",
+        "default_value": 7,
+        "user_access": false,
+        "description": "Zone2T4H2 - Zóna 2 vlastní křivka vytápění, venkovní teplota 2",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_288": {
+        "register": 288,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Ta_adj - Korekce čidla teploty místnosti",
+        "min_value": -10,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "fhi": {
+        "type": "int",
+        "register": "fhi",
+        "description": "Frekvence záznamu historie",
+        "default_value": 180,
+        "min_value": 180,
+        "max_value": 3600,
+        "increment_value": 1,
+        "user_access": false,
+        "unit": "s"
+    }
+}

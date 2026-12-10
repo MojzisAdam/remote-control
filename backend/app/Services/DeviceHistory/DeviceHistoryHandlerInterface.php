@@ -66,4 +66,9 @@ interface DeviceHistoryHandlerInterface
      * Get temperature columns for this device display type (used for monthly averages)
      */
     public function getTemperatureColumns(): array;
+
+    /**
+     * Value a temperature column holds when its sensor is not connected (left out of averages)
+     */
+    public function getInvalidTemperatureValue(): int;
 }

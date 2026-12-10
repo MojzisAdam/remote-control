@@ -9,7 +9,7 @@ import { cs, enUS } from "date-fns/locale";
 interface MonthlyTemperatureChartProps {
 	data: MonthlyTemperatureData[];
 	sensors: string[];
-	displayType?: "standard" | "daitsu";
+	displayType?: "standard" | "mbp";
 }
 
 interface TooltipPayload {
@@ -52,8 +52,8 @@ const MonthlyTemperatureChart: React.FC<MonthlyTemperatureChartProps> = ({ data,
 
 			// Get label from translations based on device type
 			let labelKey: string;
-			if (displayType === "daitsu") {
-				labelKey = `daitsu.charts.config.${avgKey}`;
+			if (displayType === "mbp") {
+				labelKey = `mbp.charts.config.${avgKey}`;
 			} else {
 				labelKey = `charts.config.${avgKey}`;
 			}

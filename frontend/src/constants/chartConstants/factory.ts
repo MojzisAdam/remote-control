@@ -1,6 +1,6 @@
 import { DisplayType } from "../../utils/displayTypeUtils";
 import { standardGraphColumns, standardTableColumns } from "./standard";
-import { daitsuGraphColumns, daitsuTableColumns } from "./daitsu";
+import { mbpGraphColumns, mbpTableColumns } from "./mbp";
 import { Device } from "../../api/devices/model";
 
 export interface ChartColumn {
@@ -17,8 +17,8 @@ export interface TableColumn {
 }
 
 export class ChartConstantsFactory {
-	private static isDaitsuType(displayType: DisplayType): boolean {
-		return displayType === DisplayType.DAITSU;
+	private static isMbpType(displayType: DisplayType): boolean {
+		return displayType === DisplayType.MBP;
 	}
 
 	private static getTypeFromDeviceOrType(deviceOrType: DisplayType | Device): DisplayType {
@@ -27,16 +27,16 @@ export class ChartConstantsFactory {
 
 	static getGraphColumns(deviceOrType: DisplayType | Device): ChartColumn[] {
 		const type = this.getTypeFromDeviceOrType(deviceOrType);
-		if (this.isDaitsuType(type)) {
-			return daitsuGraphColumns;
+		if (this.isMbpType(type)) {
+			return mbpGraphColumns;
 		}
 		return standardGraphColumns;
 	}
 
 	static getTableColumns(deviceOrType: DisplayType | Device): TableColumn[] {
 		const type = this.getTypeFromDeviceOrType(deviceOrType);
-		if (this.isDaitsuType(type)) {
-			return daitsuTableColumns;
+		if (this.isMbpType(type)) {
+			return mbpTableColumns;
 		}
 		return standardTableColumns;
 	}

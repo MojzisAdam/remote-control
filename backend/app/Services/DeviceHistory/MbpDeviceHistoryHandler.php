@@ -2,22 +2,22 @@
 
 namespace App\Services\DeviceHistory;
 
-use App\Models\DeviceHistoryDaitsu;
-use App\Http\Resources\DataTransformationResourceDaitsu;
-use App\Http\Resources\DynamicDataTransformationResourceDaitsu;
-use App\Http\Resources\HistoryTableResourceDaitsu;
+use App\Models\DeviceHistoryMbp;
+use App\Http\Resources\DataTransformationResourceMbp;
+use App\Http\Resources\DynamicDataTransformationResourceMbp;
+use App\Http\Resources\HistoryTableResourceMbp;
 use App\Rules\MySqlFloat;
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
 
-class DaitsuDeviceHistoryHandler implements DeviceHistoryHandlerInterface
+class MbpDeviceHistoryHandler implements DeviceHistoryHandlerInterface
 {
     use UpsertsHistoryBatch;
 
     public function getQuery(string $deviceId): Builder
     {
-        return DeviceHistoryDaitsu::query()->where('device_id', $deviceId);
+        return DeviceHistoryMbp::query()->where('device_id', $deviceId);
     }
 
     public function applyDateRange(Builder $query, Request $request): Builder
@@ -42,17 +42,17 @@ class DaitsuDeviceHistoryHandler implements DeviceHistoryHandlerInterface
 
     public function getDataTransformationResource(): string
     {
-        return DataTransformationResourceDaitsu::class;
+        return DataTransformationResourceMbp::class;
     }
 
     public function getDynamicDataTransformationResource(): string
     {
-        return DynamicDataTransformationResourceDaitsu::class;
+        return DynamicDataTransformationResourceMbp::class;
     }
 
     public function getHistoryTableResource(): string
     {
-        return HistoryTableResourceDaitsu::class;
+        return HistoryTableResourceMbp::class;
     }
 
     public function getErrorColumn(): string
@@ -133,7 +133,7 @@ class DaitsuDeviceHistoryHandler implements DeviceHistoryHandlerInterface
     {
         $validated['cas'] = Carbon::now();
 
-        DeviceHistoryDaitsu::upsert(
+        DeviceHistoryMbp::upsert(
             [$validated], // array of records to upsert
             ['device_id', 'cas'], // unique columns (composite key)
             array_keys($validated) // columns to update if duplicate exists
@@ -142,11 +142,16 @@ class DaitsuDeviceHistoryHandler implements DeviceHistoryHandlerInterface
 
     public function insertHistoryBatch(array $rows): void
     {
-        $this->upsertHistoryBatch(DeviceHistoryDaitsu::class, $rows);
+        $this->upsertHistoryBatch(DeviceHistoryMbp::class, $rows);
     }
 
     public function getTemperatureColumns(): array
     {
         return ['reg_107', 'reg_110', 'reg_115'];
+    }
+
+    public function getInvalidTemperatureValue(): int
+    {
+        return 255;
     }
 }

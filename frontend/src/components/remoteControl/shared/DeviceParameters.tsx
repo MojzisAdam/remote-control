@@ -105,7 +105,7 @@ const parameterGroups = {
 	extendedParameters: ["fhi"],
 };
 
-export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, deviceData, onUpdateParameter, isExtendedMode = false, displayType = DisplayType.AMIT }) => {
+export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, deviceData, onUpdateParameter, isExtendedMode = false, displayType = DisplayType.CIM_AMIT }) => {
 	const { logChange } = useDeviceParameterLogs();
 	const { i18n, t } = useTranslation("remote-control");
 
@@ -113,12 +113,12 @@ export const DeviceParameters: React.FC<DeviceParametersProps> = ({ deviceId, de
 
 	// Filter fhi parameters based on device type
 	const parametersData = useMemo(() => {
-		if (displayType === DisplayType.AMIT) {
+		if (displayType === DisplayType.CIM_AMIT) {
 			// exclude fhi_1
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { fhi_1, ...filtered } = baseParametersData;
 			return filtered;
-		} else if (displayType === DisplayType.RPI) {
+		} else if (displayType === DisplayType.CIM_RPI) {
 			// exclude fhi_2
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { fhi_2, ...filtered } = baseParametersData;

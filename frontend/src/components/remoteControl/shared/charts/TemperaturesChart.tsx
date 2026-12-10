@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import ErrorBoundary from "@/lib/error-boundary/ErrorBoundary";
 import { useTranslation } from "react-i18next";
 import { Device } from "@/api/devices/model";
-import { isDaitsuDisplay } from "@/utils/displayTypeUtils";
+import { isMbpDisplay } from "@/utils/displayTypeUtils";
 
 const SimpleChart = lazy(() => import("@/components/remoteControl/shared/charts/SimpleChart").then((mod) => ({ default: mod.SimpleChart })));
 
@@ -20,7 +20,7 @@ const TemperaturesChartContainer: React.FC<TemperaturesChartContainerProps> = ({
 	const { t } = useTranslation("remote-control");
 	const { loadCustomGraphData } = useDeviceHistory();
 
-	const selectedMetrics = isDaitsuDisplay(device) ? ["reg_107", "reg_110", "reg_115"] : ["TS1", "TS2", "TS4"];
+	const selectedMetrics = isMbpDisplay(device) ? ["reg_107", "reg_110", "reg_115"] : ["TS1", "TS2", "TS4"];
 
 	const {
 		data: customGraphData,

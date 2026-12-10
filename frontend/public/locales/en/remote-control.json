@@ -1,5 +1,9 @@
 {
   "title": "Remote Control",
+  "modelUnset": {
+    "title": "Controller model not set",
+    "description": "The gateway does not know which heat pump controller is connected. Choose it in the device's setup page ({{url}}, section „Tepelné čerpadlo“)."
+  },
   "parameterGroups": {
     "basicParameters": "Basic Parameters",
     "commonRegulatorParameters": "Common Regulator Parameters",
@@ -180,7 +184,7 @@
       "kw": "kW"
     }
   },
-  "daitsu": {
+  "mbp": {
     "deviceStates": {
       "title": "Device States",
       "sections": {
@@ -249,6 +253,11 @@
           "bit14": "External heater",
           "bit15": "DEFROST"
         }
+      },
+      "bitsMidea": {
+        "reg_129": {
+          "bit10": "Crankcase heater"
+        }
       }
     },
     "temperature": {
@@ -282,7 +291,7 @@
         "config": {
             "reg_107": "Outdoor temperature",
             "reg_110": "Water temperature",
-            "reg_115": "Water tank temperature",
+            "reg_115": "DHW temperature (boiler)",
             "avg_reg_107": "Average outdoor temperature",
             "avg_reg_110": "Average outlet temperature",
             "avg_reg_115": "Average DHW (boiler)"

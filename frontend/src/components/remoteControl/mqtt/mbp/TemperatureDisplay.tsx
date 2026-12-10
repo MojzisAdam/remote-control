@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { Thermometer } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { getLowerByte, getUpperByte } from "@/utils/utils";
+import { MbpFormat, toReal } from "@/features/mbp/protocol";
 
 interface TemperatureDisplayProps {
 	data: {
@@ -27,12 +27,13 @@ interface TemperatureDisplayProps {
 		reg_136?: number;
 		reg_137?: number;
 	};
+	format: MbpFormat;
 }
 
-const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({ data }) => {
+const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({ data, format }) => {
 	const { t } = useTranslation("remote-control");
 
-	const getLabel = (key: string) => t(`daitsu.temperature.labels.${key}`);
+	const getLabel = (key: string) => t(`mbp.temperature.labels.${key}`);
 
 	const getTemperatureStyles = (temp: number | undefined): { textColor: string; bgColor: string; borderColor: string } => {
 		if (temp === undefined || temp == 255) {
@@ -87,23 +88,12 @@ const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({ data }) => {
 		return `${value} °C`;
 	};
 
-	const getDesiredTempSensorOne = (curve: number | undefined, setpoint: number | undefined, zone: number): number | undefined => {
-		if (zone === 1) {
-			// T1s_z1 logic: use reg_136 if not 255, otherwise use lower 8 bits of reg_2
-			if (setpoint !== undefined && setpoint !== 255) {
-				return setpoint;
-			} else if (curve !== undefined) {
-				return getLowerByte(curve);
-			}
-		} else if (zone === 2) {
-			// T1s_z2 logic: use reg_137 if not 255, otherwise use upper 8 bits of reg_2
-			if (setpoint !== undefined && setpoint !== 255) {
-				return setpoint;
-			} else if (curve !== undefined) {
-				return getUpperByte(curve);
-			}
+	// T1s of a zone: calculated by the curve (reg_136 / reg_137) if valid, otherwise the set value (reg_2, zone byte)
+	const getDesiredWaterTemperature = (calculated: number | undefined, zone: 1 | 2): number | undefined => {
+		if (calculated !== undefined && calculated !== 255) {
+			return calculated;
 		}
-		return undefined;
+		return toReal(format, 2, data.reg_2, zone);
 	};
 
 	const temperatureReadings = [
@@ -125,10 +115,10 @@ const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({ data }) => {
 	].filter((item) => item.value !== undefined && item.value != 255);
 
 	const desiredTemperatures = [
-		{ key: "T1s_z1", value: getDesiredTempSensorOne(data.reg_2, data.reg_136, 1) },
-		{ key: "T1s_z2", value: getDesiredTempSensorOne(data.reg_2, data.reg_137, 2) },
-		{ key: "reg_3", value: data.reg_3 !== undefined ? data.reg_3 / 2 : undefined },
-		{ key: "reg_4", value: data.reg_4 },
+		{ key: "T1s_z1", value: getDesiredWaterTemperature(data.reg_136, 1) },
+		{ key: "T1s_z2", value: getDesiredWaterTemperature(data.reg_137, 2) },
+		{ key: "reg_3", value: toReal(format, 3, data.reg_3) },
+		{ key: "reg_4", value: toReal(format, 4, data.reg_4) },
 	].filter((item) => item.value !== undefined && item.value != 255);
 
 	const renderTemperatureCard = (item: { key: string; value: number | undefined }) => {

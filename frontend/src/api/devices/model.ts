@@ -5,6 +5,8 @@ export interface Device {
 	ip: string;
 	display_type: string;
 	device_type_id?: string;
+	/** Name of the device type (device_type_id), e.g. "Midea Heat Pump" */
+	device_type_name?: string | null;
 	script_version: string;
 	fw_version: string;
 	last_activity: string | null;

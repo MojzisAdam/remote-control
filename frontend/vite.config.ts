@@ -81,6 +81,7 @@ export default defineConfig(({ mode }) => {
 						// Split parameter JSON files into separate chunks
 						parameters: ["/src/jsons/parameters.json", "/src/jsons/parameters_cz.json"],
 						"parameters-daitsu": ["/src/jsons/parameters_daitsu.json", "/src/jsons/parameters_daitsu_cz.json"],
+						"parameters-midea": ["/src/jsons/parameters_midea_r290.json", "/src/jsons/parameters_midea_r290_cz.json"],
 					},
 				},
 			},

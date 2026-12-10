@@ -10,7 +10,7 @@ interface ErrorHintProps {
 	displayType?: string;
 }
 
-const ErrorHint: React.FC<ErrorHintProps> = ({ errorCode, firmwareVersion = 813, displayType = DisplayType.RPI }) => {
+const ErrorHint: React.FC<ErrorHintProps> = ({ errorCode, firmwareVersion = 813, displayType = DisplayType.CIM_RPI }) => {
 	const errorCodeInt = parseInt(errorCode.toString(), 10);
 	const firmwareVersionInt = parseInt(firmwareVersion.toString(), 10);
 

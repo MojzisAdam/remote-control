@@ -1,10 +1,10 @@
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { DeviceHistory, StandardDeviceHistory, DaitsuDeviceHistory } from "@/api/deviceHistory/model";
+import { DeviceHistory, StandardDeviceHistory, MbpDeviceHistory } from "@/api/deviceHistory/model";
 import { HoverClickPopover } from "@/components/ui/hover-popover";
 import { Device } from "@/api/devices/model";
 import { ChartConstantsFactory } from "@/constants/chartConstants/factory";
-import { isDaitsuDisplay, DisplayType } from "@/utils/displayTypeUtils";
+import { isMbpDisplay, DisplayType } from "@/utils/displayTypeUtils";
 
 // Common formatting functions
 const formatTemperature = (value: number | undefined) => {
@@ -77,7 +77,7 @@ const getVjednModeTooltip = (value: number | undefined) => {
 	}
 };
 
-const getVjednModeTooltipDaitsu = (value: number | undefined) => {
+const getVjednModeTooltipMbp = (value: number | undefined) => {
 	if (value === undefined || value === null) return null;
 
 	switch (value) {
@@ -145,7 +145,7 @@ const getTimeColumn = (): ColumnDef<DeviceHistory> => ({
 
 // Standard device columns
 const getStandardDeviceColumns = (): ColumnDef<StandardDeviceHistory>[] => {
-	const tableColumns = ChartConstantsFactory.getTableColumns(DisplayType.RPI);
+	const tableColumns = ChartConstantsFactory.getTableColumns(DisplayType.CIM_RPI);
 	const getHeaderLabel = (key: string) => tableColumns.find((col) => col.key === key)?.label || key;
 
 	return [
@@ -337,9 +337,9 @@ const getStandardDeviceColumns = (): ColumnDef<StandardDeviceHistory>[] => {
 	];
 };
 
-// Daitsu device columns
-const getDaitsuDeviceColumns = (): ColumnDef<DaitsuDeviceHistory>[] => {
-	const tableColumns = ChartConstantsFactory.getTableColumns(DisplayType.DAITSU);
+// mbp gateway columns (display type 3)
+const getMbpDeviceColumns = (): ColumnDef<MbpDeviceHistory>[] => {
+	const tableColumns = ChartConstantsFactory.getTableColumns(DisplayType.MBP);
 	const getHeaderLabel = (key: string) => tableColumns.find((col) => col.key === key)?.label || key;
 
 	return [
@@ -369,7 +369,7 @@ const getDaitsuDeviceColumns = (): ColumnDef<DaitsuDeviceHistory>[] => {
 			cell: ({ row }) => {
 				const value = row.original.reg_101;
 				const displayValue = value !== undefined ? value.toString() : "---";
-				const tooltip = getVjednModeTooltipDaitsu(value);
+				const tooltip = getVjednModeTooltipMbp(value);
 				return renderWithTooltip(displayValue, tooltip);
 			},
 		},
@@ -520,8 +520,8 @@ export class TableColumnsFactory {
 	static getColumns(device: Device): ColumnDef<DeviceHistory>[] {
 		const timeColumn = getTimeColumn();
 
-		if (isDaitsuDisplay(device)) {
-			return [timeColumn, ...getDaitsuDeviceColumns()] as ColumnDef<DeviceHistory>[];
+		if (isMbpDisplay(device)) {
+			return [timeColumn, ...getMbpDeviceColumns()] as ColumnDef<DeviceHistory>[];
 		}
 
 		return [timeColumn, ...getStandardDeviceColumns()] as ColumnDef<DeviceHistory>[];

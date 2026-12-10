@@ -18,8 +18,9 @@ import { useUserManagement } from "@/hooks/useUserManagement";
 import { useDeviceContext } from "@/providers/DeviceProvider";
 import { cs, enUS } from "date-fns/locale";
 import { format } from "date-fns";
-import { isDaitsuDisplay } from "@/utils/displayTypeUtils";
+import { isMbpDisplay } from "@/utils/displayTypeUtils";
 import { isCzech } from "@/utils/langUtils";
+import { getMbpProfileByDeviceType } from "@/features/mbp/profiles";
 
 interface ParameterOption {
 	[key: string]: string;
@@ -110,23 +111,14 @@ const DeviceParameterLog = () => {
 			setParametersLoading(true);
 			setParametersReady(false);
 			try {
-				let parameterModule;
-
-				if (isDaitsuDisplay(currentDevice)) {
-					if (isCzech(i18n.language)) {
-						parameterModule = await import("@/jsons/parameters_daitsu_cz.json");
-					} else {
-						parameterModule = await import("@/jsons/parameters_daitsu.json");
-					}
+				if (isMbpDisplay(currentDevice)) {
+					// No live data here, so the model comes from the device type
+					const { parameters } = getMbpProfileByDeviceType(currentDevice.device_type_id);
+					setParametersData(isCzech(i18n.language) ? parameters.cs : parameters.en);
 				} else {
-					if (isCzech(i18n.language)) {
-						parameterModule = await import("@/jsons/parameters_cz.json");
-					} else {
-						parameterModule = await import("@/jsons/parameters.json");
-					}
+					const parameterModule = isCzech(i18n.language) ? await import("@/jsons/parameters_cz.json") : await import("@/jsons/parameters.json");
+					setParametersData(parameterModule.default);
 				}
-
-				setParametersData(parameterModule.default);
 				setParametersReady(true);
 			} catch (error) {
 				console.error("Failed to load parameters data:", error);

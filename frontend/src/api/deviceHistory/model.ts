@@ -37,8 +37,8 @@ export interface StandardDeviceHistory extends BaseDeviceHistory {
 	TpnVk?: number;
 }
 
-// Daitsu device history (type 3)
-export interface DaitsuDeviceHistory extends BaseDeviceHistory {
+// mbp gateway history (display type 3, table device_history_daitsu)
+export interface MbpDeviceHistory extends BaseDeviceHistory {
 	T1s_z1?: number;
 	T1s_z2?: number;
 	reg_4?: number;
@@ -68,14 +68,14 @@ export interface DaitsuDeviceHistory extends BaseDeviceHistory {
 }
 
 // Union type for all device history types
-export type DeviceHistory = StandardDeviceHistory | DaitsuDeviceHistory;
+export type DeviceHistory = StandardDeviceHistory | MbpDeviceHistory;
 
 // Type guards
 export const isStandardDeviceHistory = (history: DeviceHistory): history is StandardDeviceHistory => {
 	return "TS1" in history || "chyba" in history;
 };
 
-export const isDaitsuDeviceHistory = (history: DeviceHistory): history is DaitsuDeviceHistory => {
+export const isMbpDeviceHistory = (history: DeviceHistory): history is MbpDeviceHistory => {
 	return "T1s_z1" in history || "reg_124" in history;
 };
 

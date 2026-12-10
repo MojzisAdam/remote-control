@@ -80,6 +80,7 @@
             "description": "Základní informace",
             "ip": "IP adresa",
             "display-type": "Typ displeje",
+            "device-type": "Typ zařízení",
             "sv": "Verze skriptu",
             "fw": "Verze firmwaru",
             "first-con": "Datum prvního připojení"

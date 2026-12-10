@@ -6,7 +6,7 @@ interface ChartColumn {
 	valueMap?: Record<string, string>;
 }
 
-export const daitsuGraphColumns: ChartColumn[] = [
+export const mbpGraphColumns: ChartColumn[] = [
 	{ value: "T1s_z1", label: "T1s z1", color: "#ffffff", unit: "°C" },
 	{ value: "T1s_z2", label: "T1s z2", color: "#32a8a6", unit: "°C" },
 	{ value: "reg_4", label: "T5s", color: "#6e4900", unit: "°C" },
@@ -35,7 +35,7 @@ export const daitsuGraphColumns: ChartColumn[] = [
 	{ value: "reg_140", label: "hydrau", color: "#db03fc", unit: "kW" },
 ];
 
-export const daitsuTableColumns = [
+export const mbpTableColumns = [
 	{ key: "cas", label: "Time" },
 	{ key: "T1s_z1", label: "T1s z1" },
 	{ key: "T1s_z2", label: "T1s z2" },

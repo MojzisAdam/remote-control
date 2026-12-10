@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useUserManagement } from "@/hooks/useUserManagement";
 import { useDevices } from "@/hooks/useDevices";
 import DeviceNotFound from "@/components/device-management/deviceNotFound";
-import RemoteControl from "@/components/remoteControl/mqtt/daitsu/RemoteControl";
+import RemoteControl from "@/components/remoteControl/mqtt/mbp/RemoteControl";
 import RemoteControlMqtt from "@/components/remoteControl/mqtt/RemoteControlMqtt";
 import RemoteControlMqttRpi from "@/components/remoteControl/mqtt/RemoteControlMqttRpi";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +12,7 @@ import { Laptop } from "lucide-react";
 import PageHeading from "@/components/common/PageHeading";
 import usePageTitle from "@/hooks/usePageTitle";
 import { useDeviceContext } from "@/providers/DeviceProvider";
+import { DisplayType } from "@/utils/displayTypeUtils";
 
 const RemoteControlPage: React.FC = () => {
 	const { id: deviceId } = useParams<{ id: string }>();
@@ -72,14 +73,14 @@ const RemoteControlPage: React.FC = () => {
 					{!isLoading ? (
 						<>
 							{currentDevice &&
-								(currentDevice.display_type == "2" ? (
+								(currentDevice.display_type == DisplayType.CIM_AMIT ? (
 									<>
 										<RemoteControlMqtt
 											device={{ ...currentDevice, id: (deviceId ?? "").toUpperCase() }}
 											onVersionUpdate={handleVersionUpdate}
 										/>
 									</>
-								) : currentDevice.display_type == "3" ? (
+								) : currentDevice.display_type == DisplayType.MBP ? (
 									<>
 										<RemoteControl
 											device={{ ...currentDevice, id: (deviceId ?? "").toLowerCase() }}

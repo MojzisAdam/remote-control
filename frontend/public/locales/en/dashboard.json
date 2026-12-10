@@ -80,6 +80,7 @@
             "description": "Basic informations",
             "ip": "IP Address",
             "display-type": "Display Type",
+            "device-type": "Device Type",
             "sv": "Script Version",
             "fw": "Firmware Version",
             "first-con": "First Connection Date"

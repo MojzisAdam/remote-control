@@ -1,17 +1,24 @@
 import { Device } from "@/api/devices/model";
 
+/**
+ * Which protocol / UI / history table a device uses (devices.display_type). What the device is
+ * (Daitsu, Midea, …) is devices.device_type_id. The stored values "1"/"2"/"3" never change.
+ */
 export enum DisplayType {
-	RPI = "1",
-	AMIT = "2",
-	DAITSU = "3",
+	/** CIM firmware on a Raspberry Pi (MQTT cim/v1) */
+	CIM_RPI = "1",
+	/** CIM on an AMiT controller (MQTT /amit_cim) */
+	CIM_AMIT = "2",
+	/** mbp gateway (Midea-based protocol) on a Raspberry Pi (MQTT mbp/v1), history in device_history_daitsu */
+	MBP = "3",
 }
 
-export const isStandardDisplay = (device: Device): boolean => {
-	return device.display_type === DisplayType.RPI || device.display_type === DisplayType.AMIT;
+export const isCimDisplay = (device: Device): boolean => {
+	return device.display_type === DisplayType.CIM_RPI || device.display_type === DisplayType.CIM_AMIT;
 };
 
-export const isDaitsuDisplay = (device: Device): boolean => {
-	return device.display_type === DisplayType.DAITSU;
+export const isMbpDisplay = (device: Device): boolean => {
+	return device.display_type === DisplayType.MBP;
 };
 
 export const getDisplayTypeName = (deviceOrType: Device | string | number): string => {
@@ -24,21 +31,21 @@ export const getDisplayTypeName = (deviceOrType: Device | string | number): stri
 	}
 
 	switch (displayType) {
-		case DisplayType.RPI:
-			return "RPI";
-		case DisplayType.AMIT:
-			return "AMIT";
-		case DisplayType.DAITSU:
-			return "Daitsu";
+		case DisplayType.CIM_RPI:
+			return "RPi (CIM)";
+		case DisplayType.CIM_AMIT:
+			return "AMiT (CIM)";
+		case DisplayType.MBP:
+			return "RPi (MBP)";
 		default:
 			return "Unknown";
 	}
 };
 
 export const getErrorField = (device: Device): string => {
-	return isDaitsuDisplay(device) ? "reg_124" : "chyba";
+	return isMbpDisplay(device) ? "reg_124" : "chyba";
 };
 
-export const getChartDisplayType = (device: Device): "standard" | "daitsu" => {
-	return isDaitsuDisplay(device) ? "daitsu" : "standard";
+export const getChartDisplayType = (device: Device): "standard" | "mbp" => {
+	return isMbpDisplay(device) ? "mbp" : "standard";
 };

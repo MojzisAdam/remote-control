@@ -22,6 +22,7 @@ class DeviceResource extends JsonResource
             'ip' => $this->ip,
             'display_type' => $this->display_type,
             'device_type_id' => $this->device_type_id,
+            'device_type_name' => $this->type?->name,
             'script_version' => $this->script_version,
             'fw_version' => $this->fw_version,
             'last_activity' => $this->last_activity,

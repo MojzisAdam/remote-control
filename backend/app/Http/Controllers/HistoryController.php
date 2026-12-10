@@ -213,7 +213,8 @@ class HistoryController extends Controller
             $month = $now->copy()->startOfMonth()->subMonths($i);
             $isCurrentMonth = $i === 0;
 
-            $cacheKey = "monthly_avg_{$deviceId}_{$month->format('Y_m')}";
+            // v2: invalid sensor values (255 / -128) left out of the averages
+            $cacheKey = "monthly_avg_v2_{$deviceId}_{$month->format('Y_m')}";
 
             $ttl = $isCurrentMonth ? now()->addHour() : now()->addYear();
 
@@ -252,8 +253,9 @@ class HistoryController extends Controller
             DB::raw("DATE_FORMAT(cas, '%M') as month_name"),
         ];
 
+        $invalid = (int) $handler->getInvalidTemperatureValue();
         foreach ($temperatureColumns as $column) {
-            $selectArray[] = DB::raw("ROUND(AVG({$column}), 2) as avg_{$column}");
+            $selectArray[] = DB::raw("ROUND(AVG(NULLIF({$column}, {$invalid})), 2) as avg_{$column}");
         }
 
         $result = $handler->getQuery($deviceId)

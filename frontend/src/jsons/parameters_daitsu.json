@@ -629,7 +629,7 @@
         "max_value": 30,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": true,
+        "user_access": false,
         "description": "T4DHWmin"
     },
     "reg_217": {
@@ -930,7 +930,7 @@
         "max_value": 25,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": true,
+        "user_access": false,
         "description": "T5S_H.A_DHW - Holiday mode T1 setting in water heating mode"
     },
     "reg_247": {
@@ -1117,7 +1117,7 @@
         "max_value": 65,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T1SetH1 - Curve 9 setpoint temperature at outdoor temperature T4H1 for heating mode"
     },
     "reg_266": {
@@ -1128,7 +1128,7 @@
         "max_value": 65,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T1SetH2 - Curve 9 setpoint temperature at outdoor temperature T4H2 for heating mode"
     },
     "reg_267": {
@@ -1139,7 +1139,7 @@
         "max_value": 30,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T4H1 - Curve 9 outdoor temperature for setpoint T1SetH1 for heating mode"
     },
     "reg_268": {
@@ -1150,7 +1150,7 @@
         "max_value": 30,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T4H2 - Curve 9 outdoor temperature for setpoint T1SetH2 for heating mode"
     },
     "reg_269": {
@@ -1181,18 +1181,18 @@
                 "description": "HB: t_T4_FRESH_C (cooling)",
                 "start_bit": 8,
                 "end_bit": 15,
-                "min_value": 1,
-                "max_value": 12,
-                "unit": "0.5 hours",
+                "min_value": 0.5,
+                "max_value": 6,
+                "unit": "hours",
                 "multiplied": 2
             },
             "t_T4_FRESH_H": {
                 "description": "LB: t_T4_FRESH_H (heating)",
                 "start_bit": 0,
                 "end_bit": 7,
-                "min_value": 1,
-                "max_value": 12,
-                "unit": "0.5 hours",
+                "min_value": 0.5,
+                "max_value": 6,
+                "unit": "hours",
                 "multiplied": 2
             }
         }

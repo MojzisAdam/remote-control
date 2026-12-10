@@ -8,8 +8,8 @@ abstract class BaseDeviceErrors {
 	abstract getDisplayErrorCode(errorCode: number): string | number;
 }
 
-// Daitsu device error handler
-class DaitsuErrors extends BaseDeviceErrors {
+// mbp gateway error handler (reg 124; same code table on every controller model)
+class MbpErrors extends BaseDeviceErrors {
 	private errorCodeMap: Record<number, string> = {
 		0: "0",
 		1: "E0",
@@ -72,21 +72,21 @@ class DaitsuErrors extends BaseDeviceErrors {
 
 	getErrorMessage(errorCode: number): string {
 		if (errorCode === 0) {
-			return i18next.t("errors.0", { ns: "daitsuErrors" });
+			return i18next.t("errors.0", { ns: "mbpErrors" });
 		}
 
 		const errorKey = errorCode.toString();
 		const directKey = `errors.${errorKey}`;
 
-		if (i18next.exists(directKey, { ns: "daitsuErrors" })) {
-			return i18next.t(directKey, { ns: "daitsuErrors" });
+		if (i18next.exists(directKey, { ns: "mbpErrors" })) {
+			return i18next.t(directKey, { ns: "mbpErrors" });
 		}
 
-		return i18next.t("errors.unknown", { ns: "daitsuErrors" }) || "Unknown error.";
+		return i18next.t("errors.unknown", { ns: "mbpErrors" }) || "Unknown error.";
 	}
 
 	getErrorDescription(): string {
-		// Daitsu errors don't have descriptions
+		// mbp errors have no descriptions
 		return "";
 	}
 }
@@ -162,14 +162,14 @@ class CimErrors extends BaseDeviceErrors {
 
 // Main device errors handler
 export class DeviceErrors {
-	private daitsuHandler = new DaitsuErrors();
+	private mbpHandler = new MbpErrors();
 	private cimHandler = new CimErrors();
 
 	private getHandler(displayType: string): BaseDeviceErrors {
-		return displayType === DisplayType.DAITSU ? this.daitsuHandler : this.cimHandler;
+		return displayType === DisplayType.MBP ? this.mbpHandler : this.cimHandler;
 	}
 
-	error(errorCode: number, firmwareVersion = 813, displayType: string = DisplayType.RPI): string {
+	error(errorCode: number, firmwareVersion = 813, displayType: string = DisplayType.CIM_RPI): string {
 		if (typeof errorCode !== "number") {
 			return "";
 		}
@@ -178,7 +178,7 @@ export class DeviceErrors {
 		return handler.getErrorMessage(errorCode, firmwareVersion);
 	}
 
-	errorDescribe(errorCode: number, firmwareVersion = 813, displayType: string = DisplayType.RPI): string {
+	errorDescribe(errorCode: number, firmwareVersion = 813, displayType: string = DisplayType.CIM_RPI): string {
 		if (typeof errorCode !== "number") {
 			return "";
 		}
@@ -187,8 +187,8 @@ export class DeviceErrors {
 		return handler.getErrorDescription(errorCode, firmwareVersion);
 	}
 
-	getDaitsuErrorCode(errorCode: number): string {
-		return this.daitsuHandler.getDisplayErrorCode(errorCode);
+	getMbpErrorCode(errorCode: number): string {
+		return this.mbpHandler.getDisplayErrorCode(errorCode);
 	}
 
 	getDisplayErrorCode(errorCode: number, displayType: string): string | number {

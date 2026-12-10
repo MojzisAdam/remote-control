@@ -629,7 +629,7 @@
         "max_value": 30,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": true,
+        "user_access": false,
         "description": "T4DHWmin"
     },
     "reg_217": {
@@ -930,7 +930,7 @@
         "max_value": 25,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": true,
+        "user_access": false,
         "description": "T5S_H.A_DHW - Rekreační režim nastavení T1 v režimu ohřevu vody"
     },
     "reg_247": {
@@ -1117,7 +1117,7 @@
         "max_value": 65,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T1SetH1 - Žádaná teplota 9 křivky při venkovní teplotě T4H1 pro režim vytápění"
     },
     "reg_266": {
@@ -1128,7 +1128,7 @@
         "max_value": 65,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T1SetH2 - Žádaná teplota 9 křivky při venkovní teplotě T4H2 pro režim vytápění"
     },
     "reg_267": {
@@ -1139,7 +1139,7 @@
         "max_value": 30,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T4H1 - Venkovní teplota 9 křivky pro žádanou T1SetH1 pro režim vytápění"
     },
     "reg_268": {
@@ -1150,7 +1150,7 @@
         "max_value": 30,
         "increment_value": 1,
         "unit": "°C",
-        "user_access": false,
+        "user_access": true,
         "description": "T4H2 - Venkovní teplota 9 křivky pro žádanou T1SetH2 pro režim vytápění"
     },
     "reg_269": {
@@ -1181,18 +1181,18 @@
                 "description": "HB: t_T4_FRESH_C (chlazení)",
                 "start_bit": 8,
                 "end_bit": 15,
-                "min_value": 1,
-                "max_value": 12,
-                "unit": "0,5 hodin",
+                "min_value": 0.5,
+                "max_value": 6,
+                "unit": "hodin",
                 "multiplied": 2
             },
             "t_T4_FRESH_H": {
                 "description": "LB: t_T4_FRESH_H (vytápění)",
                 "start_bit": 0,
                 "end_bit": 7,
-                "min_value": 1,
-                "max_value": 12,
-                "unit": "0,5 hodin",
+                "min_value": 0.5,
+                "max_value": 6,
+                "unit": "hodin",
                 "multiplied": 2
             }
         }

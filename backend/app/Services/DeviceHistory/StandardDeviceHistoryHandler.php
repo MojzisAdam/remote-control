@@ -102,6 +102,11 @@ class StandardDeviceHistoryHandler implements DeviceHistoryHandlerInterface
         return ['TS1', 'TS2', 'TS4'];
     }
 
+    public function getInvalidTemperatureValue(): int
+    {
+        return -128;
+    }
+
     public function getInsertValidationRules(): array
     {
         return [

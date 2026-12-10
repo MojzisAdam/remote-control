@@ -3,6 +3,7 @@ import ErrorHint from "@/components/remoteControl/shared/ErrorHint";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { NotebookText } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { DisplayType } from "@/utils/displayTypeUtils";
 
 interface DeviceStatesProps {
 	data: {
@@ -241,7 +242,7 @@ const DeviceStates: React.FC<DeviceStatesProps> = ({ data }) => {
 							<ErrorHint
 								errorCode={value ? value : 0}
 								firmwareVersion={data.reg_834}
-								displayType="1"
+								displayType={DisplayType.CIM_RPI}
 							/>
 						) : (
 							getStateDescription(key, value)

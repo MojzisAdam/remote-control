@@ -1,0 +1,1511 @@
+{
+    "reg_0": {
+        "register": 0,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Power on or off (same as 14–17)",
+        "bits": {
+            "0": {
+                "description": "Heating/cooling zone 1/2 (room temperature control)",
+                "options": {
+                    "0": "Off",
+                    "1": "On"
+                },
+                "user_access": false
+            },
+            "1": {
+                "description": "Heating/cooling (zone 1)",
+                "options": {
+                    "0": "Off",
+                    "1": "On"
+                }
+            },
+            "2": {
+                "description": "DHW",
+                "options": {
+                    "0": "Off",
+                    "1": "On"
+                }
+            },
+            "3": {
+                "description": "Heating/cooling (zone 2)",
+                "options": {
+                    "0": "Off",
+                    "1": "On"
+                }
+            }
+        }
+    },
+    "reg_1": {
+        "register": 1,
+        "type": "options",
+        "default_value": 3,
+        "user_access": true,
+        "description": "Mode",
+        "options": {
+            "1": "Auto",
+            "2": "Cooling",
+            "3": "Heating"
+        }
+    },
+    "reg_2": {
+        "register": 2,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Water temperature T1s (same as 11/12)",
+        "ranges": {
+            "zone1": {
+                "description": "Desired outlet temperature T1s (zone 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 5,
+                "max_value": 75,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Desired outlet temperature T1s (zone 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 5,
+                "max_value": 75,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_3": {
+        "register": 3,
+        "type": "int",
+        "default_value": 21,
+        "user_access": true,
+        "description": "Desired room temperature Tas",
+        "min_value": 17,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_4": {
+        "register": 4,
+        "type": "int",
+        "default_value": 50,
+        "user_access": true,
+        "description": "DHW temperature setpoint T5s",
+        "min_value": 20,
+        "max_value": 75,
+        "unit": "°C"
+    },
+    "reg_5": {
+        "register": 5,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Function settings",
+        "bits": {
+            "14": {
+                "description": "C2 fault restore",
+                "options": {
+                    "0": "No",
+                    "1": "Yes"
+                },
+                "user_access": false
+            },
+            "13": {
+                "description": "Heating/cooling curve (zone 2)",
+                "options": {
+                    "0": "Inactive",
+                    "1": "Active"
+                }
+            },
+            "12": {
+                "description": "Heating/cooling curve (zone 1)",
+                "options": {
+                    "0": "Inactive",
+                    "1": "Active"
+                }
+            },
+            "11": {
+                "description": "DHW circulation pump (Pump_d)",
+                "options": {
+                    "0": "Off",
+                    "1": "On"
+                },
+                "user_access": false
+            },
+            "10": {
+                "description": "ECO mode",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                },
+                "user_access": false
+            },
+            "8": {
+                "description": "Holiday home (read-only)",
+                "options": {
+                    "0": "Off",
+                    "1": "On"
+                },
+                "user_access": false
+            },
+            "7": {
+                "description": "Silent mode level",
+                "options": {
+                    "0": "Level 1",
+                    "1": "Level 2"
+                },
+                "user_access": false
+            },
+            "6": {
+                "description": "Silent mode",
+                "options": {
+                    "0": "Inactive",
+                    "1": "Active"
+                }
+            },
+            "5": {
+                "description": "Holiday away (read-only)",
+                "options": {
+                    "0": "Off",
+                    "1": "On"
+                },
+                "user_access": false
+            },
+            "4": {
+                "description": "Disinfection",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                },
+                "user_access": false
+            }
+        }
+    },
+    "reg_6": {
+        "register": 6,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": true,
+        "description": "Climate curve selection (same as 18/19)",
+        "ranges": {
+            "zone1": {
+                "description": "Heating/cooling curve number (zone 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 1,
+                "max_value": 9
+            },
+            "zone2": {
+                "description": "Heating/cooling curve number (zone 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 1,
+                "max_value": 9
+            }
+        }
+    },
+    "reg_7": {
+        "register": 7,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Forced DHW",
+        "options": {
+            "0": "Invalid",
+            "1": "Forced on",
+            "2": "Forced off"
+        }
+    },
+    "reg_8": {
+        "register": 8,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Forced TBH (DHW tank heater)",
+        "options": {
+            "0": "Invalid",
+            "1": "Forced on",
+            "2": "Forced off"
+        }
+    },
+    "reg_9": {
+        "register": 9,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Forced IBH (backup heater)",
+        "options": {
+            "0": "Invalid",
+            "1": "Forced on",
+            "2": "Forced off"
+        }
+    },
+    "reg_10": {
+        "register": 10,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "t_SG_MAX - Max. operation time at high electricity price (smart grid)",
+        "min_value": 0,
+        "max_value": 24,
+        "unit": "hours"
+    },
+    "reg_11": {
+        "register": 11,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Desired outlet temperature T1s (zone 1)",
+        "min_value": 5,
+        "max_value": 75,
+        "unit": "°C"
+    },
+    "reg_12": {
+        "register": 12,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Desired outlet temperature T1s2 (zone 2)",
+        "min_value": 5,
+        "max_value": 75,
+        "unit": "°C"
+    },
+    "reg_13": {
+        "register": 13,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "t_ANTILOCK - SV1/SV4 anti-lock action time",
+        "min_value": 0,
+        "max_value": 60,
+        "unit": "s"
+    },
+    "reg_14": {
+        "register": 14,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Heating/cooling (zone 2)",
+        "options": {
+            "0": "Off",
+            "1": "On"
+        }
+    },
+    "reg_15": {
+        "register": 15,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "DHW",
+        "options": {
+            "0": "Off",
+            "1": "On"
+        }
+    },
+    "reg_16": {
+        "register": 16,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Heating/cooling (zone 1)",
+        "options": {
+            "0": "Off",
+            "1": "On"
+        }
+    },
+    "reg_17": {
+        "register": 17,
+        "type": "switch",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Heating/cooling zone 1/2 (room temperature control)",
+        "options": {
+            "0": "Off",
+            "1": "On"
+        }
+    },
+    "reg_18": {
+        "register": 18,
+        "type": "int",
+        "default_value": 4,
+        "user_access": false,
+        "description": "Heating/cooling curve number (zone 1)",
+        "min_value": 1,
+        "max_value": 9
+    },
+    "reg_19": {
+        "register": 19,
+        "type": "int",
+        "default_value": 4,
+        "user_access": false,
+        "description": "Heating/cooling curve number (zone 2)",
+        "min_value": 1,
+        "max_value": 9
+    },
+    "reg_20": {
+        "register": 20,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Silent mode level / boost",
+        "options": {
+            "0": "Silent level 1",
+            "1": "Silent level 2",
+            "2": "Boost mode"
+        }
+    },
+    "reg_201": {
+        "register": 201,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Upper limit of T1s for cooling (read-only)",
+        "ranges": {
+            "zone1": {
+                "description": "Upper limit of T1s for cooling (zone 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Upper limit of T1s for cooling (zone 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_202": {
+        "register": 202,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Lower limit of T1s for cooling (read-only)",
+        "ranges": {
+            "zone1": {
+                "description": "Lower limit of T1s for cooling (zone 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Lower limit of T1s for cooling (zone 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_203": {
+        "register": 203,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Upper limit of T1s for heating (read-only)",
+        "ranges": {
+            "zone1": {
+                "description": "Upper limit of T1s for heating (zone 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Upper limit of T1s for heating (zone 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_204": {
+        "register": 204,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Lower limit of T1s for heating (read-only)",
+        "ranges": {
+            "zone1": {
+                "description": "Lower limit of T1s for heating (zone 1)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            },
+            "zone2": {
+                "description": "Lower limit of T1s for heating (zone 2)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 100,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_205": {
+        "register": 205,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "Upper limit for Tas setting (read-only)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_206": {
+        "register": 206,
+        "type": "int",
+        "default_value": 17,
+        "user_access": false,
+        "description": "Lower limit for Tas setting (read-only)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_207": {
+        "register": 207,
+        "type": "int",
+        "default_value": 75,
+        "user_access": false,
+        "description": "Upper limit for T5s setting (read-only)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_208": {
+        "register": 208,
+        "type": "int",
+        "default_value": 20,
+        "user_access": false,
+        "description": "Lower limit for T5s setting (read-only)",
+        "min_value": 0,
+        "max_value": 100,
+        "unit": "°C"
+    },
+    "reg_209": {
+        "register": 209,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "Pump_d running time",
+        "min_value": 5,
+        "max_value": 120,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_210": {
+        "register": 210,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Parameter settings 1",
+        "bits": {
+            "15": {
+                "description": "DHW function",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "14": {
+                "description": "DHW tank heater TBH (read-only)",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "13": {
+                "description": "Disinfection function",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "12": {
+                "description": "Pump_d function",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "11": {
+                "description": "DHW priority function",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "10": {
+                "description": "Pump_d in disinfection",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "9": {
+                "description": "Cooling function",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "8": {
+                "description": "T1s cooling high/low temperature (read-only)",
+                "options": {
+                    "0": "Low",
+                    "1": "High"
+                }
+            },
+            "7": {
+                "description": "Heating function",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "6": {
+                "description": "T1s heating high/low temperature (read-only)",
+                "options": {
+                    "0": "Low",
+                    "1": "High"
+                }
+            },
+            "5": {
+                "description": "Pump_i silent mode",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "4": {
+                "description": "Room temperature function (Ta)",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "3": {
+                "description": "Room thermostat function",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "2": {
+                "description": "Room thermostat: mode set",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "1": {
+                "description": "Room thermostat: double zone",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "0": {
+                "description": "DHW priority",
+                "options": {
+                    "0": "No",
+                    "1": "Yes"
+                }
+            }
+        }
+    },
+    "reg_211": {
+        "register": 211,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Parameter settings 2",
+        "bits": {
+            "15": {
+                "description": "ACS function (read-only)",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "14": {
+                "description": "M1M2 for AHS on/off",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "13": {
+                "description": "T1T2 setting",
+                "options": {
+                    "0": "No",
+                    "1": "RT/Ta_PCB"
+                }
+            },
+            "12": {
+                "description": "Tbt1 sensor",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "11": {
+                "description": "F-pipe length",
+                "options": {
+                    "0": "< 10 m",
+                    "1": "≥ 10 m"
+                }
+            },
+            "10": {
+                "description": "Solar control setting",
+                "options": {
+                    "0": "Tsolar",
+                    "1": "SL1L2"
+                }
+            },
+            "8": {
+                "description": "M1M2 setting",
+                "options": {
+                    "0": "Remote on/off",
+                    "1": "TBH on/off"
+                }
+            },
+            "7": {
+                "description": "Smart grid",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "5": {
+                "description": "Zone 2 cooling high/low temperature (read-only)",
+                "options": {
+                    "0": "Low",
+                    "1": "High"
+                }
+            },
+            "4": {
+                "description": "Zone 2 heating high/low temperature (read-only)",
+                "options": {
+                    "0": "Low",
+                    "1": "High"
+                }
+            },
+            "3": {
+                "description": "Double zone",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            },
+            "1": {
+                "description": "Tbt sensor",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            }
+        }
+    },
+    "reg_212": {
+        "register": 212,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "dT5_On - DHW restart temperature difference",
+        "min_value": 1,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_213": {
+        "register": 213,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "dT1S5",
+        "min_value": 5,
+        "max_value": 40,
+        "unit": "°C"
+    },
+    "reg_215": {
+        "register": 215,
+        "type": "int",
+        "default_value": 43,
+        "user_access": false,
+        "description": "T4DHWmax - Max. outdoor temperature for DHW heating",
+        "min_value": 35,
+        "max_value": 43,
+        "unit": "°C"
+    },
+    "reg_216": {
+        "register": 216,
+        "type": "int",
+        "default_value": -10,
+        "user_access": false,
+        "description": "T4DHWmin - Min. outdoor temperature for DHW heating",
+        "min_value": -25,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_217": {
+        "register": 217,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_TBH_delay - TBH start delay",
+        "min_value": 0,
+        "max_value": 240,
+        "increment_value": 5,
+        "unit": "min"
+    },
+    "reg_218": {
+        "register": 218,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT5_TBH_off - TBH off temperature difference",
+        "min_value": 0,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_219": {
+        "register": 219,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "T4_TBH_on - Outdoor temperature for TBH",
+        "min_value": -5,
+        "max_value": 50,
+        "unit": "°C"
+    },
+    "reg_220": {
+        "register": 220,
+        "type": "int",
+        "default_value": 65,
+        "user_access": false,
+        "description": "T5s_DI - Disinfection temperature",
+        "min_value": 60,
+        "max_value": 70,
+        "unit": "°C"
+    },
+    "reg_221": {
+        "register": 221,
+        "type": "int",
+        "default_value": 210,
+        "user_access": false,
+        "description": "t_DI_max - Maximum disinfection duration",
+        "min_value": 90,
+        "max_value": 300,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_222": {
+        "register": 222,
+        "type": "int",
+        "default_value": 15,
+        "user_access": false,
+        "description": "t_DI_hightemp - High temperature disinfection duration",
+        "min_value": 5,
+        "max_value": 60,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_224": {
+        "register": 224,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1SC",
+        "min_value": 2,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_225": {
+        "register": 225,
+        "type": "int",
+        "default_value": 2,
+        "user_access": false,
+        "description": "dTSC",
+        "min_value": 1,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_226": {
+        "register": 226,
+        "type": "int",
+        "default_value": 43,
+        "user_access": false,
+        "description": "T4cmax - Max. outdoor temperature for cooling",
+        "min_value": 35,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_227": {
+        "register": 227,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "T4cmin - Min. outdoor temperature for cooling",
+        "min_value": -5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_229": {
+        "register": 229,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1SH",
+        "min_value": 2,
+        "max_value": 20,
+        "unit": "°C"
+    },
+    "reg_230": {
+        "register": 230,
+        "type": "int",
+        "default_value": 2,
+        "user_access": false,
+        "description": "dTSH",
+        "min_value": 1,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_231": {
+        "register": 231,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T4hmax - Max. outdoor temperature for heating",
+        "min_value": 20,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_232": {
+        "register": 232,
+        "type": "int",
+        "default_value": -15,
+        "user_access": false,
+        "description": "T4hmin - Min. outdoor temperature for heating",
+        "min_value": -25,
+        "max_value": 30,
+        "unit": "°C"
+    },
+    "reg_233": {
+        "register": 233,
+        "type": "int",
+        "default_value": -5,
+        "user_access": false,
+        "description": "T4_IBH_on - Outdoor temperature for backup heater IBH",
+        "min_value": -15,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_234": {
+        "register": 234,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1_IBH_on - Temperature difference for IBH",
+        "min_value": 2,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_235": {
+        "register": 235,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_IBH_delay - IBH start delay",
+        "min_value": 15,
+        "max_value": 120,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_237": {
+        "register": 237,
+        "type": "int",
+        "default_value": -5,
+        "user_access": false,
+        "description": "T4_AHS_on - Outdoor temperature for additional heat source AHS",
+        "min_value": -15,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_238": {
+        "register": 238,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "dT1_AHS_on - Temperature difference for AHS",
+        "min_value": 2,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "reg_240": {
+        "register": 240,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_AHS_delay - AHS start delay",
+        "min_value": 5,
+        "max_value": 120,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_241": {
+        "register": 241,
+        "type": "int",
+        "default_value": 120,
+        "user_access": false,
+        "description": "t_DHWHP_max - Max. DHW heating time by heat pump",
+        "min_value": 10,
+        "max_value": 600,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_242": {
+        "register": 242,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t_DHWHP_restrict - Restricted DHW heating time by heat pump",
+        "min_value": 10,
+        "max_value": 600,
+        "increment_value": 1,
+        "unit": "min"
+    },
+    "reg_243": {
+        "register": 243,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T4autocmin - Min. outdoor temperature for auto cooling",
+        "min_value": 20,
+        "max_value": 29,
+        "unit": "°C"
+    },
+    "reg_244": {
+        "register": 244,
+        "type": "int",
+        "default_value": 17,
+        "user_access": false,
+        "description": "T4autohmax - Max. outdoor temperature for auto heating",
+        "min_value": 10,
+        "max_value": 17,
+        "unit": "°C"
+    },
+    "reg_245": {
+        "register": 245,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T1S_H.A_H - Holiday mode: T1 in heating",
+        "min_value": 20,
+        "max_value": 29,
+        "unit": "°C"
+    },
+    "reg_246": {
+        "register": 246,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T5S_H.A_DHW - Holiday mode: T5 in DHW",
+        "min_value": 20,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_250": {
+        "register": 250,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "IBH1 power",
+        "min_value": 0,
+        "max_value": 20,
+        "unit": "kW"
+    },
+    "reg_251": {
+        "register": 251,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "IBH2 power",
+        "min_value": 0,
+        "max_value": 20,
+        "unit": "kW"
+    },
+    "reg_252": {
+        "register": 252,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "TBH power",
+        "min_value": 0,
+        "max_value": 20,
+        "unit": "kW"
+    },
+    "reg_255": {
+        "register": 255,
+        "type": "int",
+        "default_value": 8,
+        "user_access": false,
+        "description": "t_DRYUP - Floor drying: warm-up days",
+        "min_value": 4,
+        "max_value": 15,
+        "increment_value": 1,
+        "unit": "days"
+    },
+    "reg_256": {
+        "register": 256,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "t_HIGHPEAK - Floor drying: peak days",
+        "min_value": 3,
+        "max_value": 7,
+        "increment_value": 1,
+        "unit": "days"
+    },
+    "reg_257": {
+        "register": 257,
+        "type": "int",
+        "default_value": 5,
+        "user_access": false,
+        "description": "t_DRYDOWN - Floor drying: cool-down days",
+        "min_value": 4,
+        "max_value": 15,
+        "increment_value": 1,
+        "unit": "days"
+    },
+    "reg_258": {
+        "register": 258,
+        "type": "int",
+        "default_value": 45,
+        "user_access": false,
+        "description": "t_DRYPEAK - Floor drying: peak temperature",
+        "min_value": 30,
+        "max_value": 55,
+        "unit": "°C"
+    },
+    "reg_259": {
+        "register": 259,
+        "type": "int",
+        "default_value": 72,
+        "user_access": false,
+        "description": "t_ARSTH - Floor preheating time",
+        "min_value": 48,
+        "max_value": 96,
+        "increment_value": 1,
+        "unit": "hours"
+    },
+    "reg_260": {
+        "register": 260,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T1S - Floor preheating temperature",
+        "min_value": 25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_261": {
+        "register": 261,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "T1SetC1 - Zone 1 custom cooling curve, water temperature 1",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_262": {
+        "register": 262,
+        "type": "int",
+        "default_value": 16,
+        "user_access": false,
+        "description": "T1SetC2 - Zone 1 custom cooling curve, water temperature 2",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_263": {
+        "register": 263,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "T4C1 - Zone 1 custom cooling curve, outdoor temperature 1",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_264": {
+        "register": 264,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "T4C2 - Zone 1 custom cooling curve, outdoor temperature 2",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_265": {
+        "register": 265,
+        "type": "int",
+        "default_value": 35,
+        "user_access": true,
+        "description": "T1SetH1 - Zone 1 custom heating curve, water temperature 1",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_266": {
+        "register": 266,
+        "type": "int",
+        "default_value": 28,
+        "user_access": true,
+        "description": "T1SetH2 - Zone 1 custom heating curve, water temperature 2",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_267": {
+        "register": 267,
+        "type": "int",
+        "default_value": -5,
+        "user_access": true,
+        "description": "T4H1 - Zone 1 custom heating curve, outdoor temperature 1",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_268": {
+        "register": 268,
+        "type": "int",
+        "default_value": 7,
+        "user_access": true,
+        "description": "T4H2 - Zone 1 custom heating curve, outdoor temperature 2",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_269": {
+        "register": 269,
+        "type": "options",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Power input limitation",
+        "options": {
+            "0": "None",
+            "1": "Type 1",
+            "2": "Type 2",
+            "3": "Type 3",
+            "4": "Type 4",
+            "5": "Type 5",
+            "6": "Type 6",
+            "7": "Type 7",
+            "8": "Type 8"
+        }
+    },
+    "reg_270": {
+        "register": 270,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "t_T4_FRESH - Outdoor temperature refresh time",
+        "ranges": {
+            "t_T4_FRESH_C": {
+                "description": "t_T4_FRESH_C (cooling)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 1,
+                "max_value": 6,
+                "unit": "hours"
+            },
+            "t_T4_FRESH_H": {
+                "description": "t_T4_FRESH_H (heating)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 1,
+                "max_value": 6,
+                "unit": "hours"
+            }
+        }
+    },
+    "reg_271": {
+        "register": 271,
+        "type": "int",
+        "default_value": 2,
+        "user_access": false,
+        "description": "t_DELAY_PUMP - Pump_i delay",
+        "min_value": 1,
+        "max_value": 20,
+        "unit": "hours"
+    },
+    "reg_272": {
+        "register": 272,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Emission type (0 = FLH, 1 = FCU, 2 = RAD)",
+        "ranges": {
+            "zone2_cooling": {
+                "description": "Zone 2 emission type for cooling",
+                "start_bit": 12,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 2
+            },
+            "zone1_cooling": {
+                "description": "Zone 1 emission type for cooling",
+                "start_bit": 8,
+                "end_bit": 11,
+                "min_value": 0,
+                "max_value": 2
+            },
+            "zone2_heating": {
+                "description": "Zone 2 emission type for heating",
+                "start_bit": 4,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 2
+            },
+            "zone1_heating": {
+                "description": "Zone 1 emission type for heating",
+                "start_bit": 0,
+                "end_bit": 3,
+                "min_value": 0,
+                "max_value": 2
+            }
+        }
+    },
+    "reg_273": {
+        "register": 273,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Solar thermal",
+        "ranges": {
+            "deltatsol": {
+                "description": "Deltatsol - Solar temperature difference (°C)",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 5,
+                "max_value": 20
+            },
+            "solar_function": {
+                "description": "Solar function (0 = No, 1 = Solar and HP, 2 = Only solar)",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 2
+            }
+        }
+    },
+    "reg_274": {
+        "register": 274,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "AHS_PDC",
+        "bits": {
+            "0": {
+                "description": "EnSwitchPDC - AHS / heat pump switching by price",
+                "options": {
+                    "0": "Disabled",
+                    "1": "Enabled"
+                }
+            }
+        }
+    },
+    "reg_275": {
+        "register": 275,
+        "type": "int",
+        "default_value": 0.85,
+        "user_access": false,
+        "description": "Gas price",
+        "min_value": 0,
+        "max_value": 5
+    },
+    "reg_276": {
+        "register": 276,
+        "type": "int",
+        "default_value": 0.2,
+        "user_access": false,
+        "description": "Electricity price",
+        "min_value": 0,
+        "max_value": 5
+    },
+    "reg_277": {
+        "register": 277,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "SETHEATER - Additional heater setpoint",
+        "ranges": {
+            "max": {
+                "description": "MAX-SETHEATER",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 80,
+                "unit": "°C"
+            },
+            "min": {
+                "description": "MIN-SETHEATER",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 80,
+                "unit": "°C"
+            }
+        }
+    },
+    "reg_278": {
+        "register": 278,
+        "type": "bitfield",
+        "default_value": 0,
+        "user_access": false,
+        "description": "SIGHEATER - Additional heater signal",
+        "ranges": {
+            "max": {
+                "description": "MAX-SIGHEATER",
+                "start_bit": 8,
+                "end_bit": 15,
+                "min_value": 0,
+                "max_value": 10,
+                "unit": "V"
+            },
+            "min": {
+                "description": "MIN-SIGHEATER",
+                "start_bit": 0,
+                "end_bit": 7,
+                "min_value": 0,
+                "max_value": 10,
+                "unit": "V"
+            }
+        }
+    },
+    "reg_279": {
+        "register": 279,
+        "type": "int",
+        "default_value": 30,
+        "user_access": false,
+        "description": "t2_ANTILOCK_SV - Anti-lock valve run time",
+        "min_value": 0,
+        "max_value": 240,
+        "increment_value": 1,
+        "unit": "s"
+    },
+    "reg_280": {
+        "register": 280,
+        "type": "int",
+        "default_value": 10,
+        "user_access": false,
+        "description": "Zone2T1SetC1 - Zone 2 custom cooling curve, water temperature 1",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_281": {
+        "register": 281,
+        "type": "int",
+        "default_value": 16,
+        "user_access": false,
+        "description": "Zone2T1SetC2 - Zone 2 custom cooling curve, water temperature 2",
+        "min_value": 5,
+        "max_value": 25,
+        "unit": "°C"
+    },
+    "reg_282": {
+        "register": 282,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Zone2T4C1 - Zone 2 custom cooling curve, outdoor temperature 1",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_283": {
+        "register": 283,
+        "type": "int",
+        "default_value": 25,
+        "user_access": false,
+        "description": "Zone2T4C2 - Zone 2 custom cooling curve, outdoor temperature 2",
+        "min_value": -5,
+        "max_value": 46,
+        "unit": "°C"
+    },
+    "reg_284": {
+        "register": 284,
+        "type": "int",
+        "default_value": 35,
+        "user_access": false,
+        "description": "Zone2T1SetH1 - Zone 2 custom heating curve, water temperature 1",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_285": {
+        "register": 285,
+        "type": "int",
+        "default_value": 28,
+        "user_access": false,
+        "description": "Zone2T1SetH2 - Zone 2 custom heating curve, water temperature 2",
+        "min_value": 25,
+        "max_value": 65,
+        "unit": "°C"
+    },
+    "reg_286": {
+        "register": 286,
+        "type": "int",
+        "default_value": -5,
+        "user_access": false,
+        "description": "Zone2T4H1 - Zone 2 custom heating curve, outdoor temperature 1",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_287": {
+        "register": 287,
+        "type": "int",
+        "default_value": 7,
+        "user_access": false,
+        "description": "Zone2T4H2 - Zone 2 custom heating curve, outdoor temperature 2",
+        "min_value": -25,
+        "max_value": 35,
+        "unit": "°C"
+    },
+    "reg_288": {
+        "register": 288,
+        "type": "int",
+        "default_value": 0,
+        "user_access": false,
+        "description": "Ta_adj - Room temperature sensor correction",
+        "min_value": -10,
+        "max_value": 10,
+        "unit": "°C"
+    },
+    "fhi": {
+        "type": "int",
+        "register": "fhi",
+        "description": "History recording frequency",
+        "default_value": 180,
+        "min_value": 180,
+        "max_value": 3600,
+        "increment_value": 1,
+        "user_access": false,
+        "unit": "s"
+    }
+}

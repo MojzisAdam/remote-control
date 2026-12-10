@@ -5,7 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class DeviceHistoryDaitsu extends Model
+/**
+ * History of mbp gateways (display type 3), every controller model. The table keeps its
+ * original name from when Daitsu was the only model.
+ */
+class DeviceHistoryMbp extends Model
 {
     use HasFactory;
 

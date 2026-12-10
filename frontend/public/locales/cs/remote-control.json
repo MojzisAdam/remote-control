@@ -1,5 +1,9 @@
 {
   "title": "Vzdálené ovládání",
+  "modelUnset": {
+    "title": "Model regulátoru není nastaven",
+    "description": "Brána neví, jaký regulátor tepelného čerpadla je připojen. Vyberte ho na stránce nastavení zařízení ({{url}}, sekce „Tepelné čerpadlo“)."
+  },
   "parameterGroups": {
     "basicParameters": "Základní parametry",
     "commonRegulatorParameters": "Společné parametry regulátoru",
@@ -180,7 +184,7 @@
       "kw": "kW"
     }
   },
-  "daitsu": {
+  "mbp": {
     "deviceStates": {
       "title": "Stavy zařízení",
       "sections": {
@@ -249,6 +253,11 @@
           "bit14": "Externí ohřívač",
           "bit15": "DEFROST"
         }
+      },
+      "bitsMidea": {
+        "reg_129": {
+          "bit10": "Ohřev klikové skříně"
+        }
       }
     },
     "temperature": {
@@ -282,7 +291,7 @@
         "config": {
             "reg_107": "Venkovní teplota",
             "reg_110": "Teplota vody",
-            "reg_115": "Teplota vodní nádrže",
+            "reg_115": "Teplota TUV (bojler)",
             "avg_reg_107": "Průměrná venkovní teplota",
             "avg_reg_110": "Průměrná výstupní teplota",
             "avg_reg_115": "Průměrná TUV (bojler)"
