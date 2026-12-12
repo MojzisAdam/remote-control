@@ -117,7 +117,7 @@ const RemoteControlMqtt: React.FC<RemoteControlMqttProps> = ({ device, onDataRec
 	const isExtendedSubscribed = useRef<boolean>(false);
 	const hasPublishedInitialMessage = useRef<boolean>(false);
 
-	const lastProcessedMessage = useRef<string>("");
+	const lastProcessedMessage = useRef<{ topic: string; message: string } | null>(null);
 	const connectionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
 	const [activePage, setActivePage] = useState<"overview" | "parameters">("overview");
@@ -235,9 +235,9 @@ const RemoteControlMqtt: React.FC<RemoteControlMqttProps> = ({ device, onDataRec
 	useEffect(() => {
 		if (!lastMessage) return;
 
-		const messageId = `${lastMessage.topic}:${lastMessage.message}`;
-		if (messageId === lastProcessedMessage.current) return;
-		lastProcessedMessage.current = messageId;
+		// Compare the message object, not its content: after a reconnect the device may resend identical data, which still shows it is alive
+		if (lastMessage === lastProcessedMessage.current) return;
+		lastProcessedMessage.current = lastMessage;
 
 		try {
 			resetConnectionTimeout();
@@ -361,6 +361,11 @@ const RemoteControlMqtt: React.FC<RemoteControlMqttProps> = ({ device, onDataRec
 
 	const retryConnection = useCallback(async () => {
 		setExtendedReloadingStart(Date.now());
+		// A device timeout left over from before (e.g. from before the phone suspended the page) must not fire mid-retry
+		if (connectionTimeoutRef.current) {
+			clearTimeout(connectionTimeoutRef.current);
+			connectionTimeoutRef.current = null;
+		}
 		try {
 			setDeviceConnectionStatus("connecting");
 			// Reset before reconnecting, so the stale-message check can't fire mid-retry and the new connection resubscribes.
