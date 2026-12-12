@@ -5,11 +5,19 @@
     "total": "Total",
     "online": "Online",
     "offline": "Offline",
-    "error": "Error"
+    "error": "Error",
+    "filterHint": "Show only these devices",
+    "clearFilterHint": "Show all devices"
   },
   "search": {
     "devicePlaceholder": "Search by ID or Description",
     "emailPlaceholder": "Search by user e-mail"
+  },
+  "filters": {
+    "allDisplayTypes": "All displays",
+    "allDeviceTypes": "All device types",
+    "noDeviceType": "No device type",
+    "clear": "Clear filters"
   },
   "status": {
     "all": "All",
@@ -80,6 +88,9 @@
     "status": "Status",
     "id": "ID",
     "display": "Display",
+    "deviceType": "Device type",
+    "lastActivity": "Last activity",
+    "never": "Never",
     "owner": "Owner",
     "description": "Description",
     "location": "Location",

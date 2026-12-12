@@ -1,6 +1,9 @@
 {
 	"previous": "Předchozí",
 	"next": "Další",
+	"first": "První stránka",
+	"last": "Poslední stránka",
+	"page": "Stránka {{page}} z {{totalPages}}",
 	"showing": "Zobrazeno {{from}} až {{to}} z {{total}}",
     "rows": "řádků",
 	"columns": "Sloupce",

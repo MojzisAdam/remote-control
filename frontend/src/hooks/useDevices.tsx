@@ -96,6 +96,8 @@ export const useDevices = () => {
 			search?: string;
 			email?: string;
 			status?: "online" | "offline" | "error" | "all";
+			displayType?: string;
+			deviceType?: string;
 			page?: number;
 			pageSize?: number;
 		} = {}

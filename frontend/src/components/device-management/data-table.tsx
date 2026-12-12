@@ -8,11 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2, ListFilter } from "lucide-react";
+import { Loader2, ListFilter, X } from "lucide-react";
 import { DeviceActions } from "@/components/device-management/columns";
 import { useTranslation } from "react-i18next";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem } from "@/components/ui/select";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { DeviceType } from "@/api/devices/model";
+import { DisplayType, getDisplayTypeName } from "@/utils/displayTypeUtils";
+import { cn } from "@/utils/utils";
+
+export type DeviceStatusFilter = "all" | "online" | "offline" | "error";
+
+/** Every body row has this height, so a page with fewer devices is padded with empty rows to the same height. */
+const ROW_HEIGHT_CLASS = "h-14";
 
 interface DataTableProps<TData> {
 	columns: ColumnDef<TData, DeviceActions>[];
@@ -27,8 +35,17 @@ interface DataTableProps<TData> {
 	onDeviceSearchChange: (value: string) => void;
 	emailSearch: string;
 	onEmailSearchChange: (value: string) => void;
-	statusFilter: "all" | "online" | "offline" | "error";
-	onStatusFilterChange: (value: "all" | "online" | "offline" | "error") => void;
+	statusFilter: DeviceStatusFilter;
+	onStatusFilterChange: (value: DeviceStatusFilter) => void;
+	/** "all" or a devices.display_type value */
+	displayTypeFilter: string;
+	onDisplayTypeFilterChange: (value: string) => void;
+	/** "all", "none" or a devices.device_type_id value */
+	deviceTypeFilter: string;
+	onDeviceTypeFilterChange: (value: string) => void;
+	deviceTypes: DeviceType[];
+	hasActiveFilters: boolean;
+	onClearFilters: () => void;
 }
 
 export function DataTable<TData>({
@@ -46,6 +63,13 @@ export function DataTable<TData>({
 	onEmailSearchChange,
 	statusFilter,
 	onStatusFilterChange,
+	displayTypeFilter,
+	onDisplayTypeFilterChange,
+	deviceTypeFilter,
+	onDeviceTypeFilterChange,
+	deviceTypes,
+	hasActiveFilters,
+	onClearFilters,
 }: DataTableProps<TData>) {
 	const { t } = useTranslation("deviceManagement");
 	const { t: tPagination } = useTranslation("pagination");
@@ -71,72 +95,149 @@ export function DataTable<TData>({
 	});
 
 	const pageSizes = [10, 20, 50];
+	const visibleColumnCount = table.getVisibleLeafColumns().length;
+	const rows = table.getRowModel().rows;
+	const showSkeleton = loading && isInitialLoad;
+	// The "no results" message takes one row; the rest of the page is filled with empty rows.
+	const usedRowCount = showSkeleton ? pageSize : Math.max(rows.length, 1);
+	const fillerRowCount = Math.max(pageSize - usedRowCount, 0);
+
+	const pageSizeSelect = (triggerClassName: string) => (
+		<Select
+			onValueChange={(val) => onPageSizeChange(Number(val))}
+			value={String(pageSize)}
+		>
+			<SelectTrigger className={triggerClassName}>
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent>
+				<SelectGroup>
+					{pageSizes.map((size) => (
+						<SelectItem
+							key={size}
+							value={String(size)}
+						>
+							{size} {tPagination("rows")}
+						</SelectItem>
+					))}
+				</SelectGroup>
+			</SelectContent>
+		</Select>
+	);
+
+	const statusSelect = (triggerClassName: string) => (
+		<Select
+			onValueChange={(val) => onStatusFilterChange(val as DeviceStatusFilter)}
+			value={statusFilter}
+		>
+			<SelectTrigger className={triggerClassName}>
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent>
+				<SelectGroup>
+					{(["all", "online", "offline", "error"] as const).map((status) => (
+						<SelectItem
+							key={status}
+							value={status}
+						>
+							{t(`status.${status}`)}
+						</SelectItem>
+					))}
+				</SelectGroup>
+			</SelectContent>
+		</Select>
+	);
+
+	const displayTypeSelect = (triggerClassName: string) => (
+		<Select
+			onValueChange={onDisplayTypeFilterChange}
+			value={displayTypeFilter}
+		>
+			<SelectTrigger className={triggerClassName}>
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent>
+				<SelectGroup>
+					<SelectItem value="all">{t("filters.allDisplayTypes")}</SelectItem>
+					{Object.values(DisplayType).map((displayType) => (
+						<SelectItem
+							key={displayType}
+							value={displayType}
+						>
+							{getDisplayTypeName(displayType)}
+						</SelectItem>
+					))}
+				</SelectGroup>
+			</SelectContent>
+		</Select>
+	);
+
+	const deviceTypeSelect = (triggerClassName: string) => (
+		<Select
+			onValueChange={onDeviceTypeFilterChange}
+			value={deviceTypeFilter}
+		>
+			<SelectTrigger className={triggerClassName}>
+				<SelectValue />
+			</SelectTrigger>
+			<SelectContent>
+				<SelectGroup>
+					<SelectItem value="all">{t("filters.allDeviceTypes")}</SelectItem>
+					{deviceTypes.map((deviceType) => (
+						<SelectItem
+							key={deviceType.id}
+							value={deviceType.id}
+						>
+							{deviceType.name}
+						</SelectItem>
+					))}
+					<SelectItem value="none">{t("filters.noDeviceType")}</SelectItem>
+				</SelectGroup>
+			</SelectContent>
+		</Select>
+	);
+
+	const clearFiltersButton = hasActiveFilters && (
+		<Button
+			variant="ghost"
+			size="sm"
+			onClick={onClearFilters}
+		>
+			<X />
+			{t("filters.clear")}
+		</Button>
+	);
+
+	const loadingIndicator = <div className="h-5 w-5 shrink-0">{loading && !isInitialLoad && <Loader2 className="animate-spin h-4 w-4" />}</div>;
 
 	return (
 		<div>
 			{/* Extra Filter Controls */}
 			<div className="flex items-center py-4 gap-4 w-full">
 				{/* Desktop layout */}
-				<div className="hidden lg:flex items-center gap-4 w-full">
-					{/* Rows selector as Select */}
-					<Select
-						onValueChange={(val) => onPageSizeChange(Number(val))}
-						defaultValue={String(pageSize)}
-					>
-						<SelectTrigger className="w-[120px] min-w-[120px]">
-							<SelectValue placeholder={`${pageSize} ${tPagination("rows")}`} />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectGroup>
-								{pageSizes.map((size) => (
-									<SelectItem
-										key={size}
-										value={String(size)}
-									>
-										{size} {tPagination("rows")}
-									</SelectItem>
-								))}
-							</SelectGroup>
-						</SelectContent>
-					</Select>
+				<div className="hidden lg:flex flex-wrap items-center gap-x-4 gap-y-2 w-full">
+					{pageSizeSelect("w-[120px] min-w-[120px]")}
 
 					<Input
 						placeholder={t("search.devicePlaceholder")}
 						value={deviceSearch}
 						onChange={(e) => onDeviceSearchChange(e.target.value)}
-						className="border p-2 rounded max-w-[300px]"
+						className="border p-2 rounded max-w-[240px]"
 					/>
 
 					<Input
 						placeholder={t("search.emailPlaceholder")}
 						value={emailSearch}
 						onChange={(e) => onEmailSearchChange(e.target.value)}
-						className="border p-2 rounded max-w-[300px]"
+						className="border p-2 rounded max-w-[240px]"
 					/>
 
-					{/* Status filter dropdown */}
-					<Select
-						onValueChange={(val) => onStatusFilterChange(val as "all" | "online" | "offline" | "error")}
-						defaultValue={statusFilter}
-					>
-						<SelectTrigger className="w-[120px] min-w-[120px]">
-							<SelectValue placeholder={t(`status.${statusFilter}`)} />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectGroup>
-								{["all", "online", "offline", "error"].map((status) => (
-									<SelectItem
-										key={status}
-										value={status}
-									>
-										{t(`status.${status}`)}
-									</SelectItem>
-								))}
-							</SelectGroup>
-						</SelectContent>
-					</Select>
+					{statusSelect("w-[120px] min-w-[120px]")}
+					{displayTypeSelect("w-[180px] min-w-[180px]")}
+					{deviceTypeSelect("w-[220px] min-w-[220px]")}
 
-					<div className="h-5 w-5">{loading && !isInitialLoad && <Loader2 className="animate-spin h-4 w-4" />}</div>
+					{clearFiltersButton}
+					{loadingIndicator}
 
 					{/* Columns visibility dropdown */}
 					<DropdownMenu>
@@ -155,11 +256,10 @@ export function DataTable<TData>({
 								.map((col: Column<TData, unknown>) => (
 									<DropdownMenuCheckboxItem
 										key={col.id}
-										className="capitalize"
 										checked={col.getIsVisible()}
 										onCheckedChange={(value) => col.toggleVisibility(!!value)}
 									>
-										{typeof col.columnDef.meta === "string" ? col.columnDef.meta : col.id}
+										{typeof col.columnDef.header === "string" ? col.columnDef.header : typeof col.columnDef.meta === "string" ? col.columnDef.meta : col.id}
 									</DropdownMenuCheckboxItem>
 								))}
 						</DropdownMenuContent>
@@ -193,53 +293,15 @@ export function DataTable<TData>({
 								</Button>
 							</PopoverTrigger>
 							<PopoverContent className="p-4 space-y-4 w-auto">
-								{/* Rows selector */}
-								<Select
-									onValueChange={(val) => onPageSizeChange(Number(val))}
-									defaultValue={String(pageSize)}
-								>
-									<SelectTrigger className="w-[160px]">
-										<SelectValue placeholder={`${pageSize} ${tPagination("rows")}`} />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectGroup>
-											{pageSizes.map((size) => (
-												<SelectItem
-													key={size}
-													value={String(size)}
-												>
-													{size} {tPagination("rows")}
-												</SelectItem>
-											))}
-										</SelectGroup>
-									</SelectContent>
-								</Select>
-
-								{/* Status filter */}
-								<Select
-									onValueChange={(val) => onStatusFilterChange(val as "all" | "online" | "offline" | "error")}
-									defaultValue={statusFilter}
-								>
-									<SelectTrigger className="w-full">
-										<SelectValue placeholder={t(`status.${statusFilter}`)} />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectGroup>
-											{["all", "online", "offline", "error"].map((status) => (
-												<SelectItem
-													key={status}
-													value={status}
-												>
-													{t(`status.${status}`)}
-												</SelectItem>
-											))}
-										</SelectGroup>
-									</SelectContent>
-								</Select>
+								{pageSizeSelect("w-[220px]")}
+								{statusSelect("w-[220px]")}
+								{displayTypeSelect("w-[220px]")}
+								{deviceTypeSelect("w-[220px]")}
 							</PopoverContent>
 						</Popover>
 
-						<div className="h-5 w-5">{loading && !isInitialLoad && <Loader2 className="animate-spin h-4 w-4" />}</div>
+						{clearFiltersButton}
+						{loadingIndicator}
 					</div>
 				</div>
 			</div>
@@ -250,7 +312,7 @@ export function DataTable<TData>({
 							<TableRow key={headerGroup.id}>
 								{headerGroup.headers.map((header) => (
 									<TableHead
-										className="px-6"
+										className="px-6 whitespace-nowrap"
 										key={header.id}
 									>
 										{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -260,68 +322,22 @@ export function DataTable<TData>({
 						))}
 					</TableHeader>
 					<TableBody>
-						{loading && isInitialLoad /* || (table.getRowModel().rows?.length === 0 && loading) */ ? (
-							<>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
+						{showSkeleton ? (
+							Array.from({ length: pageSize }, (_, index) => (
+								<TableRow
+									key={`skeleton-${index}`}
+									className={ROW_HEIGHT_CLASS}
+								>
+									<TableCell colSpan={visibleColumnCount}>
 										<Skeleton className="h-6 my-1 mx-1" />
 									</TableCell>
 								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-								<TableRow>
-									<TableCell colSpan={columns.length}>
-										<Skeleton className="h-6 my-1 mx-1" />
-									</TableCell>
-								</TableRow>
-							</>
-						) : table.getRowModel().rows?.length ? (
-							table.getRowModel().rows.map((row) => (
+							))
+						) : rows.length ? (
+							rows.map((row) => (
 								<TableRow
 									key={row.id}
+									className={ROW_HEIGHT_CLASS}
 									data-state={row.getIsSelected() && "selected"}
 								>
 									{row.getVisibleCells().map((cell) => (
@@ -335,15 +351,24 @@ export function DataTable<TData>({
 								</TableRow>
 							))
 						) : (
-							<TableRow>
+							<TableRow className={cn(ROW_HEIGHT_CLASS, "hover:bg-transparent")}>
 								<TableCell
-									colSpan={columns.length}
-									className="h-24 text-center"
+									colSpan={visibleColumnCount}
+									className="text-center text-muted-foreground"
 								>
 									{tPagination("noResults")}
 								</TableCell>
 							</TableRow>
 						)}
+						{Array.from({ length: fillerRowCount }, (_, index) => (
+							<TableRow
+								key={`filler-${index}`}
+								aria-hidden="true"
+								className={cn(ROW_HEIGHT_CLASS, "border-0 hover:bg-transparent")}
+							>
+								<TableCell colSpan={visibleColumnCount} />
+							</TableRow>
+						))}
 					</TableBody>
 				</Table>
 			</div>

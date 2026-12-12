@@ -51,8 +51,21 @@ class DeviceController extends Controller
         $search = $request->query('search');
         $email = $request->query('email');
         $status = $request->query('status');
+        $displayType = $request->query('displayType');
+        $deviceType = $request->query('deviceType');
 
         $query = Device::query();
+
+        if ($displayType) {
+            $query->where('display_type', $displayType);
+        }
+
+        // "none" lists devices that have no device type assigned yet.
+        if ($deviceType === 'none') {
+            $query->whereNull('device_type_id');
+        } elseif ($deviceType) {
+            $query->where('device_type_id', $deviceType);
+        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -93,7 +106,10 @@ class DeviceController extends Controller
             }
         }
 
-        $devices = $query->with('type')->paginate($request->get('pageSize', 10));
+        // A fixed order keeps pages stable: without it the database may return a device on two pages or on none.
+        $devices = $query->with(['type', 'description', 'users'])
+            ->orderBy('id')
+            ->paginate($request->get('pageSize', 10));
 
         return DeviceResource::collection($devices);
     }

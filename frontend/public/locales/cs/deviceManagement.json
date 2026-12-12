@@ -5,11 +5,19 @@
     "total": "Celkem",
     "online": "Online",
     "offline": "Offline",
-    "error": "Chyba"
+    "error": "Chyba",
+    "filterHint": "Zobrazit jen tato zařízení",
+    "clearFilterHint": "Zobrazit všechna zařízení"
   },
   "search": {
     "devicePlaceholder": "Hledat podle ID nebo popisu",
     "emailPlaceholder": "Hledat podle e-mailu uživatele"
+  },
+  "filters": {
+    "allDisplayTypes": "Všechny displeje",
+    "allDeviceTypes": "Všechny typy zařízení",
+    "noDeviceType": "Bez typu zařízení",
+    "clear": "Zrušit filtry"
   },
   "status": {
     "all": "Vše",
@@ -79,6 +87,9 @@
     "status": "Stav",
     "id": "ID",
     "display": "Displej",
+    "deviceType": "Typ zařízení",
+    "lastActivity": "Poslední aktivita",
+    "never": "Nikdy",
     "owner": "Majitel",
     "description": "Popis",
     "location": "Umístění",

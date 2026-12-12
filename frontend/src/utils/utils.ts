@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { cs, enUS } from "date-fns/locale";
 import i18n from "i18next";
 
@@ -12,6 +12,12 @@ export function formatDateTime(isoString: string): string {
 	const selectedLocale = i18n.language === "en" ? enUS : cs;
 	const date = new Date(isoString);
 	return format(date, "dd/MM/yyyy HH:mm", { locale: selectedLocale });
+}
+
+/** How long ago a time was, in the current language, e.g. "5 minutes ago" / "před 5 minutami". */
+export function formatRelativeTime(isoString: string): string {
+	const selectedLocale = i18n.language === "en" ? enUS : cs;
+	return formatDistanceToNow(new Date(isoString), { addSuffix: true, locale: selectedLocale });
 }
 
 export function getBit(value: number, bitPosition: number): number {

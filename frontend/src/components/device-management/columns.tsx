@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Plus, FilePenLine, Users, ArrowBigDown, UserPlus } from "lucide-react";
 import { getStatusColor } from "@/components/dashboard/DeviceCard";
 import { getDisplayTypeName } from "@/utils/displayTypeUtils";
+import { formatDateTime, formatRelativeTime } from "@/utils/utils";
 
 export type DeviceActions = {
 	viewDeviceUsers: (device: Device) => void;
@@ -31,21 +32,72 @@ export const getColumns = (t: (key: string) => string): ColumnDef<Device, Device
 	{
 		accessorKey: "status",
 		header: t("table.status"),
-		cell: ({ row }) => <span className={`text-white px-3 py-1 rounded-full text-xs ${getStatusColor(row.original.status)}`}>{t("status." + row.original.status).toUpperCase()}</span>,
+		cell: ({ row }) => (
+			<span className={`whitespace-nowrap text-white px-3 py-1 rounded-full text-xs ${getStatusColor(row.original.status)}`}>
+				{t("status." + row.original.status).toUpperCase()}
+			</span>
+		),
 	},
 	{
 		accessorKey: "id",
 		header: t("table.id"),
+		cell: ({ row }) => <span className="whitespace-nowrap">{row.original.id}</span>,
 	},
 	{
 		accessorKey: "display",
 		header: t("table.display"),
-		cell: ({ row }) => getDisplayTypeName(Number(row.original.display_type || 0)),
+		cell: ({ row }) => <span className="whitespace-nowrap">{getDisplayTypeName(Number(row.original.display_type || 0))}</span>,
+	},
+	{
+		accessorKey: "device_type_name",
+		header: t("table.deviceType"),
+		cell: ({ row }) => {
+			const name = row.original.device_type_name;
+			if (!name) {
+				return <span className="text-muted-foreground">—</span>;
+			}
+			return (
+				<div
+					className="truncate max-w-40"
+					title={name}
+				>
+					{name}
+				</div>
+			);
+		},
+	},
+	{
+		accessorKey: "last_activity",
+		header: t("table.lastActivity"),
+		cell: ({ row }) => {
+			const lastActivity = row.original.last_activity;
+			if (!lastActivity) {
+				return <span className="whitespace-nowrap text-muted-foreground">{t("table.never")}</span>;
+			}
+			return (
+				<span
+					className="whitespace-nowrap"
+					title={formatDateTime(lastActivity)}
+				>
+					{formatRelativeTime(lastActivity)}
+				</span>
+			);
+		},
 	},
 	{
 		accessorKey: "owner",
 		header: t("table.owner"),
-		cell: ({ row }) => row.original.description?.owner || "",
+		cell: ({ row }) => {
+			const owner = row.original.description?.owner || "";
+			return (
+				<div
+					className="truncate max-w-40"
+					title={owner}
+				>
+					{owner}
+				</div>
+			);
+		},
 	},
 	{
 		accessorKey: "description",
@@ -65,7 +117,17 @@ export const getColumns = (t: (key: string) => string): ColumnDef<Device, Device
 	{
 		accessorKey: "location",
 		header: t("table.location"),
-		cell: ({ row }) => [row.original.description?.address, row.original.description?.city, row.original.description?.zip_code].filter(Boolean).join(", "),
+		cell: ({ row }) => {
+			const location = [row.original.description?.address, row.original.description?.city, row.original.description?.zip_code].filter(Boolean).join(", ");
+			return (
+				<div
+					className="truncate max-w-56"
+					title={location}
+				>
+					{location}
+				</div>
+			);
+		},
 	},
 
 	{

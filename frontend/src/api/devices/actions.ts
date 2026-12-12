@@ -13,6 +13,10 @@ export const fetchDevices = async (
 		search?: string;
 		email?: string;
 		status?: string;
+		/** devices.display_type ("1", "2", "3") */
+		displayType?: string;
+		/** devices.device_type_id, or "none" for devices without a type */
+		deviceType?: string;
 		page?: number;
 		pageSize?: number;
 	} = {},

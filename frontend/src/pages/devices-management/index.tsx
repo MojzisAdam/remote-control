@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { DataTable } from "@/components/device-management/data-table";
+import { DataTable, DeviceStatusFilter } from "@/components/device-management/data-table";
 import { getColumns } from "@/components/device-management/columns";
 import { useDevices } from "@/hooks/useDevices";
 import { Button } from "@/components/ui/button";
@@ -14,11 +14,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import usePageTitle from "@/hooks/usePageTitle";
 import { useTranslation } from "react-i18next";
 import withAuthorization from "@/middleware/withAuthorization";
+import { useDeviceTypes } from "@/hooks/useDeviceTypes";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import { cn } from "@/utils/utils";
 
 const DeviceManagement = () => {
 	const { t } = useTranslation("deviceManagement");
 	const { t: tPagination } = useTranslation("pagination");
 	const { devices, loading, fetchDevicesWithFilters, summary, getDeviceSummary, updateDeviceList } = useDevices();
+	const { deviceTypes, fetchDeviceTypes } = useDeviceTypes();
 
 	const [isInitialLoad, setIsInitialLoad] = useState(true);
 	const [loadingSummary, setLoadingSummary] = useState(true);
@@ -41,13 +46,19 @@ const DeviceManagement = () => {
 	const [query, setQuery] = useState<{
 		search: string;
 		email: string;
-		status: "all" | "online" | "offline" | "error";
+		status: DeviceStatusFilter;
+		/** "all" or a devices.display_type value */
+		displayType: string;
+		/** "all", "none" or a devices.device_type_id value */
+		deviceType: string;
 		page: number;
 		pageSize: number;
 	}>({
 		search: "",
 		email: "",
 		status: "all",
+		displayType: "all",
+		deviceType: "all",
 		page: 1,
 		pageSize: 10,
 	});
@@ -67,12 +78,30 @@ const DeviceManagement = () => {
 		});
 	}, [debouncedSearchDevice, debouncedSearchEmail]);
 
-	const handleStatusFilterChange = (newStatus: "all" | "online" | "offline" | "error") => {
-		setQuery((prev) => ({
-			...prev,
-			status: newStatus,
-			page: 1,
-		}));
+	const handleStatusFilterChange = (newStatus: DeviceStatusFilter) => {
+		setQuery((prev) => (prev.status === newStatus ? prev : { ...prev, status: newStatus, page: 1 }));
+	};
+
+	const handleDisplayTypeFilterChange = (newDisplayType: string) => {
+		setQuery((prev) => ({ ...prev, displayType: newDisplayType, page: 1 }));
+	};
+
+	const handleDeviceTypeFilterChange = (newDeviceType: string) => {
+		setQuery((prev) => ({ ...prev, deviceType: newDeviceType, page: 1 }));
+	};
+
+	const hasActiveFilters =
+		searchDeviceInput !== "" || searchEmailInput !== "" || query.status !== "all" || query.displayType !== "all" || query.deviceType !== "all";
+
+	const handleClearFilters = () => {
+		setSearchDeviceInput("");
+		setSearchEmailInput("");
+		setQuery((prev) => ({ ...prev, search: "", email: "", status: "all", displayType: "all", deviceType: "all", page: 1 }));
+	};
+
+	// Clicking a status in the overview filters by it; clicking the active one again shows all devices.
+	const handleOverviewStatusClick = (status: DeviceStatusFilter) => {
+		handleStatusFilterChange(query.status === status ? "all" : status);
 	};
 
 	const loadDevices = async () => {
@@ -81,6 +110,8 @@ const DeviceManagement = () => {
 				search: query.search,
 				email: query.email,
 				status: query.status !== "all" ? query.status : undefined,
+				displayType: query.displayType !== "all" ? query.displayType : undefined,
+				deviceType: query.deviceType !== "all" ? query.deviceType : undefined,
 				page: query.page,
 				pageSize: query.pageSize,
 			});
@@ -111,19 +142,13 @@ const DeviceManagement = () => {
 		};
 
 		fetchDeviceSummary();
+		fetchDeviceTypes();
 	}, []);
 
-	const handlePreviousPage = () => {
+	const goToPage = (page: number) => {
 		setQuery((prev) => ({
 			...prev,
-			page: prev.page - 1,
-		}));
-	};
-
-	const handleNextPage = () => {
-		setQuery((prev) => ({
-			...prev,
-			page: prev.page + 1,
+			page,
 		}));
 	};
 
@@ -199,25 +224,33 @@ const DeviceManagement = () => {
 			) : (
 				<div className="mb-4 p-4 bg-gray-100 dark:bg-zinc-900 rounded-md shadow-sm w-fit">
 					<h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-2">{t("overview.title")}</h2>
-					<div className="flex flex-wrap gap-2 text-sm text-gray-600 dark:text-gray-300">
-						<div className="flex items-center">
-							<span className="font-medium mr-1">{t("overview.total")}:</span>
-							<span>{summary.total}</span>
-						</div>
-						<div className="flex flex-wrap gap-2 text-sm">
-							<div className="flex items-center">
-								<span className="font-medium mr-1 text-green-500">{t("overview.online")}:</span>
-								<span>{summary.online}</span>
-							</div>
-							<div className="flex items-center">
-								<span className="font-medium mr-1 text-gray-500 dark:text-gray-400">{t("overview.offline")}:</span>
-								<span>{summary.offline}</span>
-							</div>
-							<div className="flex items-center">
-								<span className="font-medium mr-1 text-red-500">{t("overview.error")}:</span>
-								<span>{summary.in_error}</span>
-							</div>
-						</div>
+					<div className="flex flex-wrap gap-1 -mx-2 text-sm text-gray-600 dark:text-gray-300">
+						{(
+							[
+								{ status: "all", label: t("overview.total"), count: summary.total, labelClass: "" },
+								{ status: "online", label: t("overview.online"), count: summary.online, labelClass: "text-green-500" },
+								{ status: "offline", label: t("overview.offline"), count: summary.offline, labelClass: "text-gray-500 dark:text-gray-400" },
+								{ status: "error", label: t("overview.error"), count: summary.in_error, labelClass: "text-red-500" },
+							] as const
+						).map(({ status, label, count, labelClass }) => {
+							const isActive = query.status === status;
+							return (
+								<button
+									key={status}
+									type="button"
+									onClick={() => handleOverviewStatusClick(status)}
+									title={status === "all" || isActive ? t("overview.clearFilterHint") : t("overview.filterHint")}
+									aria-pressed={isActive}
+									className={cn(
+										"flex items-center rounded-md px-2 py-1 transition-colors hover:bg-gray-200 dark:hover:bg-zinc-800",
+										isActive && status !== "all" && "bg-white dark:bg-zinc-800 ring-1 ring-gray-300 dark:ring-zinc-700"
+									)}
+								>
+									<span className={cn("font-medium mr-1", labelClass)}>{label}:</span>
+									<span>{count}</span>
+								</button>
+							);
+						})}
 					</div>
 				</div>
 			)}
@@ -237,28 +270,65 @@ const DeviceManagement = () => {
 				onEmailSearchChange={setSearchEmailInput}
 				statusFilter={query.status}
 				onStatusFilterChange={handleStatusFilterChange}
+				displayTypeFilter={query.displayType}
+				onDisplayTypeFilterChange={handleDisplayTypeFilterChange}
+				deviceTypeFilter={query.deviceType}
+				onDeviceTypeFilterChange={handleDeviceTypeFilterChange}
+				deviceTypes={deviceTypes}
+				hasActiveFilters={hasActiveFilters}
+				onClearFilters={handleClearFilters}
 			/>
-			<div className="flex items-center justify-between space-x-2 py-4">
-				<div className="flex-1 text-sm text-muted-foreground">
-					<p>{tPagination("showing", { from, to, total: totalDevices })}</p>
-				</div>
-				<div className="flex items-center justify-end space-x-2 py-4">
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={handlePreviousPage}
-						disabled={query.page <= 1}
-					>
-						{tPagination("previous")}
-					</Button>
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={handleNextPage}
-						disabled={query.page >= totalPages}
-					>
-						{tPagination("next")}
-					</Button>
+			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
+				<p className="text-sm text-muted-foreground whitespace-nowrap">{tPagination("showing", { from, to, total: totalDevices })}</p>
+				{/* Right-aligned (also when it wraps below on narrow screens), so the buttons keep their place while the labels change width. */}
+				<div className="ml-auto flex items-center justify-end space-x-2">
+					{totalPages > 0 && <span className="hidden sm:inline text-sm text-muted-foreground whitespace-nowrap mr-2">{tPagination("page", { page: query.page, totalPages })}</span>}
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => goToPage(1)}
+									disabled={query.page <= 1}
+									aria-label={tPagination("first")}
+								>
+									<ChevronsLeft />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>{tPagination("first")}</TooltipContent>
+						</Tooltip>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => goToPage(query.page - 1)}
+							disabled={query.page <= 1}
+						>
+							{tPagination("previous")}
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => goToPage(query.page + 1)}
+							disabled={query.page >= totalPages}
+						>
+							{tPagination("next")}
+						</Button>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => goToPage(totalPages)}
+									disabled={query.page >= totalPages}
+									aria-label={tPagination("last")}
+								>
+									<ChevronsRight />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>{tPagination("last")}</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
 				</div>
 			</div>
 			{/* Modals */}
