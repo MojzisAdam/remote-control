@@ -46,7 +46,7 @@ const DeviceNotificationsPage: React.FC = () => {
 	const { toast } = useToast();
 
 	const { setLastVisited } = useUserManagement();
-	const { currentDevice, isLoading, notFound, loadDevice } = useDeviceContext();
+	const { currentDevice, isLoading, notFound, loadDevice } = useDeviceContext(deviceId);
 
 	const [expandedNotifications, setExpandedNotifications] = useState<number[]>([]);
 

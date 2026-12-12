@@ -18,17 +18,26 @@ interface DeviceContextType {
 	updateDevice: (device: Device) => void;
 }
 
+interface DeviceContextValue extends DeviceContextType {
+	/** The device ID last asked for, which isLoading and notFound belong to. */
+	requestedId: string | null;
+}
+
 const CACHE_EXPIRATION = 5 * 60 * 1000;
 
-const DeviceContext = createContext<DeviceContextType | undefined>(undefined);
+const DeviceContext = createContext<DeviceContextValue | undefined>(undefined);
+
+/** Device IDs appear in different letter case (URL vs. API), so they are compared case-insensitively. */
+const sameDeviceId = (a: string | null | undefined, b: string | null | undefined): boolean => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 
 export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 	const [currentDevice, setCurrentDevice] = useState<Device | null>(null);
 	const [isLoading, setIsLoading] = useState<boolean>(false);
 	const [notFound, setNotFound] = useState<boolean>(false);
+	const [requestedId, setRequestedId] = useState<string | null>(null);
 
 	const currentDeviceIdRef = useRef<string | null>(null);
-	const loadingDeviceIdRef = useRef<string | null>(null);
+	const inFlightRef = useRef<Map<string, Promise<void>>>(new Map());
 	const deviceCacheRef = useRef<Record<string, CachedDevice>>({});
 	const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -36,48 +45,68 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 		return Date.now() - timestamp > CACHE_EXPIRATION;
 	};
 
-	const fetchAndCacheDevice = useCallback(async (deviceId: string): Promise<void> => {
-		// Prevent multiple simultaneous calls for the same device
-		if (loadingDeviceIdRef.current === deviceId) {
-			return;
-		}
+	/** Whether the device is still the one asked for last; responses for any other device only go to the cache. */
+	const isCurrent = (deviceId: string): boolean => sameDeviceId(currentDeviceIdRef.current, deviceId);
 
-		loadingDeviceIdRef.current = deviceId;
+	const fetchAndCacheDevice = useCallback((deviceId: string): Promise<void> => {
 		setIsLoading(true);
-		try {
-			const result = await handleApiRequest({
-				apiCall: () => fetchDevice(deviceId),
-				successMessage: tApi("devices.fetched"),
-				statusHandlers: {
-					404: () => setNotFound(true),
-				},
-			});
 
-			if (result.success) {
-				const device = result.data.device;
-				setCurrentDevice(device);
-				deviceCacheRef.current = {
-					...deviceCacheRef.current,
-					[deviceId]: {
-						device,
-						timestamp: Date.now(),
+		// Share one request per device between callers (the page and the sidebar both load it)
+		const existing = inFlightRef.current.get(deviceId);
+		if (existing) return existing;
+
+		const request = (async () => {
+			try {
+				const result = await handleApiRequest({
+					apiCall: () => fetchDevice(deviceId),
+					successMessage: tApi("devices.fetched"),
+					statusHandlers: {
+						404: () => {
+							if (isCurrent(deviceId)) setNotFound(true);
+						},
 					},
-				};
-				setNotFound(false);
-			} else {
-				setCurrentDevice(null);
-				if (result.statusCode === 404) {
-					setNotFound(true);
+				});
+
+				if (result.success) {
+					const device = result.data.device;
+					deviceCacheRef.current = {
+						...deviceCacheRef.current,
+						[deviceId]: {
+							device,
+							timestamp: Date.now(),
+						},
+					};
+					if (isCurrent(deviceId)) {
+						setCurrentDevice(device);
+						setNotFound(false);
+					}
+				} else if (isCurrent(deviceId)) {
+					setCurrentDevice(null);
+					if (result.statusCode === 404) {
+						setNotFound(true);
+					}
 				}
+			} catch (error) {
+				console.error("Error loading device:", error);
+				if (isCurrent(deviceId)) setCurrentDevice(null);
+			} finally {
+				inFlightRef.current.delete(deviceId);
+				if (isCurrent(deviceId)) setIsLoading(false);
 			}
-		} catch (error) {
-			console.error("Error loading device:", error);
-			setCurrentDevice(null);
-		} finally {
-			setIsLoading(false);
-			loadingDeviceIdRef.current = null;
-		}
+		})();
+
+		inFlightRef.current.set(deviceId, request);
+		return request;
 	}, []);
+
+	/** Marks the device as the one asked for, so state left over from another device is not shown for it. */
+	const select = (deviceId: string) => {
+		if (!sameDeviceId(currentDeviceIdRef.current, deviceId)) {
+			setNotFound(false);
+		}
+		currentDeviceIdRef.current = deviceId;
+		setRequestedId(deviceId);
+	};
 
 	const loadDevice = useCallback(
 		async (deviceId: string): Promise<void> => {
@@ -87,12 +116,13 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 				return;
 			}
 
-			currentDeviceIdRef.current = deviceId;
+			select(deviceId);
 
 			const cachedEntry = deviceCacheRef.current[deviceId];
 			if (cachedEntry && !isCacheExpired(cachedEntry.timestamp)) {
 				setCurrentDevice(cachedEntry.device);
 				setNotFound(false);
+				setIsLoading(false);
 				return;
 			}
 
@@ -109,15 +139,15 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 				return;
 			}
 
-			currentDeviceIdRef.current = deviceId;
+			select(deviceId);
 
 			await fetchAndCacheDevice(deviceId);
 		},
 		[fetchAndCacheDevice]
 	);
 
+	/** Caches the device, and shows it only when it is the device currently asked for. */
 	const updateDevice = useCallback((device: Device): void => {
-		setCurrentDevice(device);
 		deviceCacheRef.current = {
 			...deviceCacheRef.current,
 			[device.id]: {
@@ -125,6 +155,9 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 				timestamp: Date.now(),
 			},
 		};
+		if (isCurrent(device.id)) {
+			setCurrentDevice(device);
+		}
 	}, []);
 
 	useEffect(() => {
@@ -144,6 +177,7 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 				loadDevice,
 				forceLoadDevice,
 				updateDevice,
+				requestedId,
 			}}
 		>
 			{children}
@@ -151,10 +185,22 @@ export const DeviceProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 	);
 };
 
-export const useDeviceContext = () => {
+/**
+ * Device state shared by the device pages and the sidebar.
+ * Pass the device ID from the URL: until the context holds that device, currentDevice is null and isLoading is true,
+ * so a page never shows (or loads data for) the device that was open before.
+ */
+export const useDeviceContext = (deviceId?: string): DeviceContextType => {
 	const context = useContext(DeviceContext);
 	if (context === undefined) {
 		throw new Error("useDeviceContext must be used within a DeviceProvider");
 	}
-	return context;
+
+	const { requestedId, ...rest } = context;
+	if (deviceId === undefined) return rest;
+
+	const matches = sameDeviceId(requestedId, deviceId) && (!rest.currentDevice || sameDeviceId(rest.currentDevice.id, deviceId));
+	if (matches) return rest;
+
+	return { ...rest, currentDevice: null, isLoading: true, notFound: false };
 };

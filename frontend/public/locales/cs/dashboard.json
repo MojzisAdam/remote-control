@@ -54,9 +54,10 @@
             "location": "Adresa",
             "actions": "Akce"
         },
-        "remote-control-button": "Vzdálený přístup",
+        "remote-control-button": "Vzdálené ovládání",
         "history-button": "Historie",
-        "more-button": "Více"
+        "more-button": "Více",
+        "info-button": "Informace o zařízení"
     },
     "add-device-modal": {
         "modal-title": "Přidat nové TČ",

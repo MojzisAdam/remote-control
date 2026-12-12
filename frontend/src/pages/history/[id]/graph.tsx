@@ -20,7 +20,7 @@ const HistoryGraphPage: React.FC = () => {
 
 	const { id: deviceId } = useParams<{ id: string }>();
 
-	const { currentDevice, isLoading, notFound, loadDevice } = useDeviceContext();
+	const { currentDevice, isLoading, notFound, loadDevice } = useDeviceContext(deviceId);
 
 	const { setLastVisited } = useUserManagement();
 
@@ -64,8 +64,15 @@ const HistoryGraphPage: React.FC = () => {
 						<>
 							{currentDevice && (
 								<>
-									<MainGraphContainer device={currentDevice} />
-									<CustomGraphsContainer device={currentDevice} />
+									{/* Keyed by device so no history state carries over from another device */}
+									<MainGraphContainer
+										key={`main-${currentDevice.id}`}
+										device={currentDevice}
+									/>
+									<CustomGraphsContainer
+										key={`custom-${currentDevice.id}`}
+										device={currentDevice}
+									/>
 								</>
 							)}
 						</>

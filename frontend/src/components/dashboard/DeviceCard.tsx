@@ -1,13 +1,9 @@
 import React from "react";
 import { Device } from "@/api/devices/model";
-import { Button } from "@/components/ui/button";
-import { LaptopMinimal, History, CircleChevronRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useNavigate } from "react-router-dom";
-import routes from "@/constants/routes";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "@/hooks/useAuth";
+import DeviceActionButtons from "./DeviceActionButtons";
 
 interface DeviceCardProps {
 	device: Device;
@@ -29,9 +25,7 @@ export const getStatusColor = (status: string) => {
 
 const DeviceCard: React.FC<DeviceCardProps> = ({ device, moreInfo }) => {
 	const { t } = useTranslation("dashboard");
-	const { hasPermission } = useAuth();
 
-	const navigate = useNavigate();
 	return (
 		<Card className="relative p-2 shadow-md border rounded-lg transition hover:shadow-lg justify-between flex flex-col max-sm:p-0">
 			{/* Status Indicator */}
@@ -68,29 +62,11 @@ const DeviceCard: React.FC<DeviceCardProps> = ({ device, moreInfo }) => {
 
 			{/* Action Buttons */}
 			<CardFooter className="flex flex-wrap gap-4 mt-2">
-				<Button
-					className="flex-1 px-4 w-full sm:w-auto"
-					variant="default"
-					onClick={() => navigate(routes.remoteControl(device.id))}
-				>
-					<LaptopMinimal className="h-4 w-4" /> {/* {t("device-list.remote-control-button")} */}
-				</Button>
-				{hasPermission("view-history") && (
-					<Button
-						className="flex-1 w-full sm:w-auto"
-						variant="outline"
-						onClick={() => navigate(routes.history(device.id))}
-					>
-						<History className="h-4 w-4" /> {/* {t("device-list.history-button")} */}
-					</Button>
-				)}
-				<Button
-					className="flex-1 w-full sm:w-auto"
-					variant="secondary"
-					onClick={() => moreInfo(device)}
-				>
-					<CircleChevronRight className="h-4 w-4" /> {/* {t("device-list.more-button")} */}
-				</Button>
+				<DeviceActionButtons
+					device={device}
+					moreInfo={moreInfo}
+					buttonClassName="flex-1 w-full sm:w-auto"
+				/>
 			</CardFooter>
 		</Card>
 	);

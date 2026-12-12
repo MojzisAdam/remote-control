@@ -1,13 +1,9 @@
 import React from "react";
 import { Device } from "@/api/devices/model";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LaptopMinimal, History, CircleChevronRight } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getStatusColor } from "./DeviceCard";
-import { useNavigate } from "react-router-dom";
-import routes from "@/constants/routes";
-import { useAuth } from "@/hooks/useAuth";
+import DeviceActionButtons from "./DeviceActionButtons";
 import { cn } from "@/utils/utils";
 
 interface QuickAccessDeviceCardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -19,9 +15,6 @@ interface QuickAccessDeviceCardProps extends React.HTMLAttributes<HTMLDivElement
 
 /** Compact device card used in the recently used and favourite device strips on the dashboard. */
 const QuickAccessDeviceCard = React.forwardRef<HTMLDivElement, QuickAccessDeviceCardProps>(({ device, moreInfo, actionsDisabled, className, ...rest }, ref) => {
-	const navigate = useNavigate();
-	const { hasPermission } = useAuth();
-
 	return (
 		<div
 			ref={ref}
@@ -45,32 +38,12 @@ const QuickAccessDeviceCard = React.forwardRef<HTMLDivElement, QuickAccessDevice
 				</div>
 			</div>
 			<div className="flex gap-2 w-full justify-center align-middle">
-				<Button
-					variant="default"
-					className="flex-1"
+				<DeviceActionButtons
+					device={device}
+					moreInfo={moreInfo}
 					disabled={actionsDisabled}
-					onClick={() => navigate(routes.remoteControl(device.id))}
-				>
-					<LaptopMinimal className="h-4 w-4" />
-				</Button>
-				{hasPermission("view-history") && (
-					<Button
-						variant="outline"
-						className="flex-1"
-						disabled={actionsDisabled}
-						onClick={() => navigate(routes.history(device.id))}
-					>
-						<History className="h-4 w-4" />
-					</Button>
-				)}
-				<Button
-					variant="secondary"
-					className="flex-1"
-					disabled={actionsDisabled}
-					onClick={() => moreInfo(device)}
-				>
-					<CircleChevronRight className="h-4 w-4" />
-				</Button>
+					buttonClassName="flex-1"
+				/>
 			</div>
 		</div>
 	);

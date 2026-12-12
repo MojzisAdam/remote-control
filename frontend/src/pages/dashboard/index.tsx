@@ -16,6 +16,7 @@ import BottomPagination from "@/components/dashboard/BottomPagination";
 import EmptyDeviceState from "@/components/dashboard/EmptyDeviceState";
 import usePageTitle from "@/hooks/usePageTitle";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getSetting } from "@/lib/storage/settingsStorage";
 import { useDeviceContext } from "@/providers/DeviceProvider";
 import { useAutoRefresh } from "@/hooks/useAutoRefresh";
@@ -103,16 +104,27 @@ const Dashboard: React.FC = () => {
 				<div className="flex justify-between align-top">
 					<h1 className="text-2xl font-bold flex flex-wrap items-center gap-2 max-sm:text-xl">{t("your-devices")}</h1>
 					<div className="flex gap-2">
-						<Button
-							variant="outline"
-							size="icon"
-							onClick={refreshDevices}
-							disabled={isLoading || isRefreshing}
-							title={t("refresh-button")}
-							aria-label={t("refresh-button")}
-						>
-							<RefreshCw className={isRefreshing ? "animate-spin" : undefined} />
-						</Button>
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									{/* Wrapper keeps the tooltip working while the button is disabled during a refresh */}
+									<span className="inline-flex">
+										<Button
+											variant="outline"
+											size="icon"
+											onClick={refreshDevices}
+											disabled={isLoading || isRefreshing}
+											aria-label={t("refresh-button")}
+										>
+											<RefreshCw className={isRefreshing ? "animate-spin" : undefined} />
+										</Button>
+									</span>
+								</TooltipTrigger>
+								<TooltipContent>
+									<p>{t("refresh-button")}</p>
+								</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
 						{/* Icon-only on phones, where the label crowds the page title */}
 						<Button
 							onClick={() => setIsModalOpen(true)}

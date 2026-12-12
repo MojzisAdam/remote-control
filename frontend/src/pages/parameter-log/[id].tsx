@@ -93,7 +93,7 @@ const DeviceParameterLog = () => {
 	const selectedLocale = i18n.language === "en" ? enUS : cs;
 
 	const { setLastVisited } = useUserManagement();
-	const { currentDevice, isLoading: initialLoading, notFound, loadDevice } = useDeviceContext();
+	const { currentDevice, isLoading: initialLoading, notFound, loadDevice } = useDeviceContext(deviceId);
 
 	// State for dynamically loaded parameters data
 	const [parametersData, setParametersData] = useState<Record<string, any>>({});

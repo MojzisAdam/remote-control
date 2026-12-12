@@ -138,7 +138,6 @@ const FavouriteDevices: React.FC<FavouriteDevicesProps> = ({ moreInfo, devices, 
 						key={`recent-${device.id}`}
 						device={device}
 						moreInfo={moreInfo}
-						title={recentTitle}
 						className="border-2 border-primary/70 dark:border-primary/50"
 					/>
 				))}

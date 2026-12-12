@@ -19,7 +19,7 @@ const HistoryTablePage: React.FC = () => {
 	const navigate = useNavigate();
 	const { id: deviceId } = useParams<{ id: string }>();
 
-	const { currentDevice, isLoading, notFound, loadDevice } = useDeviceContext();
+	const { currentDevice, isLoading, notFound, loadDevice } = useDeviceContext(deviceId);
 
 	const { setLastVisited } = useUserManagement();
 
@@ -59,7 +59,10 @@ const HistoryTablePage: React.FC = () => {
 						</Button>
 					</div>
 					{!isLoading ? (
-						<>{currentDevice && <EnhancedTableContainer device={currentDevice} />}</>
+						<>{currentDevice && <EnhancedTableContainer
+								key={currentDevice.id}
+								device={currentDevice}
+							/>}</>
 					) : (
 						<>
 							<Skeleton className="w-full h-96" />

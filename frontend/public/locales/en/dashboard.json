@@ -56,7 +56,8 @@
         },
         "remote-control-button": "Remote Control",
         "history-button": "History",
-        "more-button": "More"
+        "more-button": "More",
+        "info-button": "Device info"
     },
     "add-device-modal": {
         "modal-title": "Add new device",

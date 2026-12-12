@@ -26,7 +26,7 @@ export function DashboardSideBar() {
 
 	const { toast } = useToast();
 
-	const { currentDevice, loadDevice, updateDevice } = useDeviceContext();
+	const { currentDevice, loadDevice, updateDevice } = useDeviceContext(deviceId);
 	const { fetchUserDevices } = useDevices();
 	const [isSheetOpen, setIsSheetOpen] = useState(false);
 

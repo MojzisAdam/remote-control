@@ -17,7 +17,7 @@ import { DisplayType } from "@/utils/displayTypeUtils";
 const RemoteControlPage: React.FC = () => {
 	const { id: deviceId } = useParams<{ id: string }>();
 
-	const { currentDevice, isLoading, notFound, loadDevice, updateDevice } = useDeviceContext();
+	const { currentDevice, isLoading, notFound, loadDevice, updateDevice } = useDeviceContext(deviceId);
 	const { setLastVisited } = useUserManagement();
 	const { updateDeviceVersions } = useDevices();
 	const { t } = useTranslation("remote-control");
@@ -55,7 +55,7 @@ const RemoteControlPage: React.FC = () => {
 				console.error("Failed to update device versions:", error);
 			}
 		},
-		[deviceId, updateDeviceVersions, updateDevice]
+		[deviceId, currentDevice, updateDeviceVersions, updateDevice]
 	);
 
 	return (
@@ -76,6 +76,7 @@ const RemoteControlPage: React.FC = () => {
 								(currentDevice.display_type == DisplayType.CIM_AMIT ? (
 									<>
 										<RemoteControlMqtt
+											key={deviceId}
 											device={{ ...currentDevice, id: (deviceId ?? "").toUpperCase() }}
 											onVersionUpdate={handleVersionUpdate}
 										/>
@@ -83,6 +84,7 @@ const RemoteControlPage: React.FC = () => {
 								) : currentDevice.display_type == DisplayType.MBP ? (
 									<>
 										<RemoteControl
+											key={deviceId}
 											device={{ ...currentDevice, id: (deviceId ?? "").toLowerCase() }}
 											onVersionUpdate={handleVersionUpdate}
 										/>
@@ -90,6 +92,7 @@ const RemoteControlPage: React.FC = () => {
 								) : (
 									<>
 										<RemoteControlMqttRpi
+											key={deviceId}
 											device={{ ...currentDevice, id: (deviceId ?? "").toLowerCase() }}
 											onVersionUpdate={handleVersionUpdate}
 										/>
