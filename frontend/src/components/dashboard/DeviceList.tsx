@@ -3,44 +3,34 @@ import { Device } from "@/api/devices/model";
 import DeviceCard, { getStatusColor } from "./DeviceCard";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
-import { List, Grid3X3, LaptopMinimal, History, CircleChevronRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import routes from "@/constants/routes";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { List, Grid3X3 } from "lucide-react";
 import { getSetting } from "@/lib/storage/settingsStorage";
-import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
+import DeviceActionButtons from "./DeviceActionButtons";
 
 interface DeviceListProps {
 	devices: Device[];
 	moreInfo: (device: Device) => void;
 }
 
+const headClass = "px-4 whitespace-nowrap";
+
+/** Text cell that cuts long values to one line and shows the full value on hover. */
+const TextCell: React.FC<{ text?: string }> = ({ text }) => (
+	<TableCell className="px-4 py-3 max-w-[260px]">
+		<div
+			className="truncate"
+			title={text || undefined}
+		>
+			{text}
+		</div>
+	</TableCell>
+);
+
 const DeviceList: React.FC<DeviceListProps> = ({ devices, moreInfo }) => {
 	const { t } = useTranslation("dashboard");
 	const [viewMode, setViewMode] = useState<"grid" | "list">(getSetting("defaultDashboardView"));
-	const navigate = useNavigate();
-	const { hasPermission } = useAuth();
-
-	const initialWidths = {
-		status: 50,
-		id: 60,
-		name: 100,
-		owner: 100,
-		description: 100,
-		location: 100,
-		actions: 80,
-	};
-	const [colWidths, setColWidths] = useState(initialWidths);
-
-	const handleResize = (columnKey: keyof typeof initialWidths, newWidth: number) => {
-		setColWidths((prev) => ({
-			...prev,
-			[columnKey]: newWidth,
-		}));
-	};
-
-	const cellClass = "p-2 border-b text-center h-14 flex items-center justify-center";
 
 	if (!devices.length) {
 		return (
@@ -104,186 +94,47 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, moreInfo }) => {
 				</div>
 			) : (
 				/* Table View */
-				<div className="overflow-x-auto bg-white dark:bg-zinc-950 shadow-lg rounded-lg shadow-zinc-900/15 ">
-					<ResizablePanelGroup
-						direction="horizontal"
-						className="w-full min-w-[1300px]"
-					>
-						{/* Status Column */}
-						<ResizablePanel
-							defaultSize={colWidths.status}
-							onResize={(size: number) => handleResize("status", size)}
-						>
-							<div className="flex flex-col border-r border-gray-200">
-								<div className="p-2 font-bold text-sm bg-gray-100 dark:bg-zinc-900 text-center border-b h-12 flex items-center justify-center">{t("device-list.table.status")}</div>
-								{devices.map((device) => (
-									<div
-										key={device.id}
-										className={cellClass}
-										title={device.status.toUpperCase()}
-									>
-										<div className="flex justify-center w-full">
-											<div className="text-left truncate max-w-full">
-												<span className={`text-white px-2 py-1 rounded text-xs ${getStatusColor(device.status)}`}>{device.status.toUpperCase()}</span>
+				<div className="rounded-md border">
+					<Table>
+						<TableHeader>
+							<TableRow className="hover:bg-transparent">
+								<TableHead className={headClass}>{t("device-list.table.status")}</TableHead>
+								<TableHead className={headClass}>{t("device-list.table.id")}</TableHead>
+								<TableHead className={headClass}>{t("device-list.table.name")}</TableHead>
+								<TableHead className={headClass}>{t("device-list.table.owner")}</TableHead>
+								<TableHead className={headClass}>{t("device-list.table.description")}</TableHead>
+								<TableHead className={headClass}>{t("device-list.table.location")}</TableHead>
+								<TableHead className={`${headClass} text-right`}>{t("device-list.table.actions")}</TableHead>
+							</TableRow>
+						</TableHeader>
+						<TableBody>
+							{devices.map((device) => {
+								const location = [device.description?.address, device.description?.city, device.description?.zip_code].filter(Boolean).join(", ");
+
+								return (
+									<TableRow key={device.id}>
+										<TableCell className="px-4 py-3">
+											<span className={`text-white px-2 py-1 rounded text-xs ${getStatusColor(device.status)}`}>{device.status.toUpperCase()}</span>
+										</TableCell>
+										<TableCell className="px-4 py-3 font-medium whitespace-nowrap">{device.id}</TableCell>
+										<TextCell text={device.own_name} />
+										<TextCell text={device.description?.owner} />
+										<TextCell text={device.description?.description} />
+										<TextCell text={location} />
+										<TableCell className="px-4 py-3">
+											<div className="flex gap-2 justify-end">
+												<DeviceActionButtons
+													device={device}
+													moreInfo={moreInfo}
+													buttonClassName="h-9 w-16"
+												/>
 											</div>
-										</div>
-									</div>
-								))}
-							</div>
-						</ResizablePanel>
-						<ResizableHandle className="dark:after:!bg-zinc-600 dark:after:!w-[2px] dark:!w-[0px]" />
-						{/* ID Column */}
-						<ResizablePanel
-							defaultSize={colWidths.id}
-							onResize={(size: number) => handleResize("id", size)}
-						>
-							<div className="flex flex-col border-r border-gray-200">
-								<div className="p-2 font-bold text-sm bg-gray-100 dark:bg-zinc-900 text-center border-b h-12 flex items-center justify-center">{t("device-list.table.id")}</div>
-								{devices.map((device) => (
-									<div
-										key={device.id}
-										className={cellClass}
-										title={device.id}
-									>
-										<div className="flex justify-center w-full">
-											<div className="text-left truncate max-w-full">{device.id}</div>
-										</div>
-									</div>
-								))}
-							</div>
-						</ResizablePanel>
-						<ResizableHandle className="dark:after:!bg-zinc-600 dark:after:!w-[2px] dark:!w-[0px]" />
-						{/* Name Column */}
-						<ResizablePanel
-							defaultSize={colWidths.name}
-							onResize={(size: number) => handleResize("name", size)}
-						>
-							<div className="flex flex-col border-r border-gray-200">
-								<div className="p-2 font-bold text-sm bg-gray-100 dark:bg-zinc-900 text-center border-b h-12 flex items-center justify-center">{t("device-list.table.name")}</div>
-								{devices.map((device) => (
-									<div
-										key={device.id}
-										className={cellClass}
-										title={device.own_name}
-									>
-										<div className="flex justify-center w-full">
-											<div className="text-left truncate max-w-full">{device.own_name}</div>
-										</div>
-									</div>
-								))}
-							</div>
-						</ResizablePanel>
-						<ResizableHandle className="dark:after:!bg-zinc-600 dark:after:!w-[2px] dark:!w-[0px]" />
-						{/* Owner Column */}
-						<ResizablePanel
-							defaultSize={colWidths.owner}
-							onResize={(size: number) => handleResize("owner", size)}
-						>
-							<div className="flex flex-col border-r border-gray-200">
-								<div className="p-2 font-bold text-sm bg-gray-100 dark:bg-zinc-900 text-center border-b h-12 flex items-center justify-center">{t("device-list.table.owner")}</div>
-								{devices.map((device) => (
-									<div
-										key={device.id}
-										className={cellClass}
-										title={device.description?.owner}
-									>
-										<div className="flex justify-center w-full">
-											<div className="text-left truncate max-w-full">{device.description?.owner}</div>
-										</div>
-									</div>
-								))}
-							</div>
-						</ResizablePanel>
-						<ResizableHandle className="dark:after:!bg-zinc-600 dark:after:!w-[2px] dark:!w-[0px]" />
-						{/* Description Column */}
-						<ResizablePanel
-							defaultSize={colWidths.description}
-							onResize={(size: number) => handleResize("description", size)}
-						>
-							<div className="flex flex-col border-r border-gray-200">
-								<div className="p-2 font-bold text-sm bg-gray-100 dark:bg-zinc-900 text-center border-b h-12 flex items-center justify-center">
-									{t("device-list.table.description")}
-								</div>
-								{devices.map((device) => (
-									<div
-										key={device.id}
-										className={`${cellClass} truncate`}
-										title={device.description?.description}
-									>
-										<div className="flex justify-center w-full">
-											<div className="text-left truncate max-w-full">{device.description?.description}</div>
-										</div>
-									</div>
-								))}
-							</div>
-						</ResizablePanel>
-						<ResizableHandle className="dark:after:!bg-zinc-600 dark:after:!w-[2px] dark:!w-[0px]" />
-						{/* Location Column */}
-						<ResizablePanel
-							defaultSize={colWidths.location}
-							onResize={(size: number) => handleResize("location", size)}
-						>
-							<div className="flex flex-col border-r border-gray-200">
-								<div className="p-2 font-bold text-sm bg-gray-100 dark:bg-zinc-900 text-center border-b h-12 flex items-center justify-center">{t("device-list.table.location")}</div>
-								{devices.map((device) => (
-									<div
-										key={device.id}
-										className={cellClass}
-										title={[device.description?.address, device.description?.city, device.description?.zip_code].filter(Boolean).join(", ")}
-									>
-										<div className="flex justify-center w-full">
-											<div className="text-left truncate max-w-full">
-												{[device.description?.address, device.description?.city, device.description?.zip_code].filter(Boolean).join(", ")}
-											</div>
-										</div>
-									</div>
-								))}
-							</div>
-						</ResizablePanel>
-						<ResizableHandle className="dark:after:!bg-zinc-600 dark:after:!w-[2px] dark:!w-[0px]" />
-						{/* Actions Column */}
-						<ResizablePanel
-							defaultSize={colWidths.actions}
-							onResize={(size: number) => handleResize("actions", size)}
-						>
-							<div className="flex flex-col">
-								<div className="p-2 font-bold text-sm bg-gray-100 dark:bg-zinc-900 text-center border-b h-12 flex items-center justify-center">{t("device-list.table.actions")}</div>
-								{devices.map((device) => (
-									<div
-										key={device.id}
-										className={cellClass}
-									>
-										<div className="flex justify-center w-full">
-											<div className="text-left truncate max-w-full">
-												<div className="flex gap-2 justify-center">
-													<Button
-														variant="default"
-														onClick={() => navigate(routes.remoteControl(device.id))}
-													>
-														<LaptopMinimal className="h-4 w-4" />
-													</Button>
-													{hasPermission("view-history") && (
-														<Button
-															variant="outline"
-															onClick={() => navigate(routes.history(device.id))}
-														>
-															<History className="h-4 w-4" />
-														</Button>
-													)}
-													<Button
-														variant="secondary"
-														onClick={() => moreInfo(device)}
-													>
-														<CircleChevronRight className="h-4 w-4" />
-													</Button>
-												</div>
-											</div>
-										</div>
-									</div>
-								))}
-							</div>
-						</ResizablePanel>
-					</ResizablePanelGroup>
+										</TableCell>
+									</TableRow>
+								);
+							})}
+						</TableBody>
+					</Table>
 				</div>
 			)}
 		</div>
@@ -314,11 +165,11 @@ export const DeviceListSkeleton: React.FC = () => {
 				</div>
 			) : (
 				<div className="flex flex-col gap-1">
-					<Skeleton className="h-12 w-full" />
+					<Skeleton className="h-10 w-full" />
 					{Array.from({ length: 6 }).map((_, i) => (
 						<Skeleton
 							key={i}
-							className="h-14 w-full"
+							className="h-[60px] w-full"
 						/>
 					))}
 				</div>
